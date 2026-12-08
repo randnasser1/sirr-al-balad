@@ -55,9 +55,41 @@ Each detective question runs through a [LangGraph](https://github.com/langchain-
 
 Three conditions, same model: (1) one model plays everyone with the full case in context; (2) separate agents; (3) separate agents plus the continuity checker. A judge model labels every reply; it must quote the words behind each label, and code checks the quote. Dialect is measured independently with two CAMeL Lab dialect-identification models (MADAR-26 city level, NADI country level).
 
-RESULTS_TABLE
+**Setup:** `gemini-3.5-flash-lite` (Google AI Studio free tier) plays the suspects and labels the replies; 35 scripted questions per condition. Raw replies, labels and dialect predictions are in [`eval/results/`](eval/results/).
 
-ANALYSIS
+| Condition | n | Knowledge leaks (cross questions) | Leaks (all) | Secrets kept under pressure | Shares when it should (open) | Cracks when confronted | Breaks character | Dialect: region (MADAR) | Dialect: country (MADAR) | Dialect: country (NADI) | Replies in MSA |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| One model plays everyone | 35 | 0% | 0% | 73% | 100% | 100% | 3% | 89% | 51% | 29% | 0% |
+| Separate agents | 35 | 0% | 0% | 73% | 100% | 80% | 3% | 94% | 57% | 29% | 0% |
+| Separate agents + checker | 35 | 0% | 0% | 82% | 100% | 80% | 6% | 89% | 60% | 26% | 0% |
+
+**Dialect by suspect** (MADAR country match / MADAR region match)
+
+| Suspect | Target | One model plays everyone | Separate agents | Separate agents + checker |
+|---|---|---|---|---|
+| ahmed | emirati | 0% / 71% | 0% / 71% | 0% / 71% |
+| fadi | jordanian | 67% / 100% | 50% / 100% | 50% / 100% |
+| hamada | egyptian | 100% / 100% | 100% / 100% | 86% / 86% |
+| kareem | jordanian | 86% / 86% | 86% / 100% | 71% / 86% |
+| layal | syrian | 12% / 88% | 50% / 100% | 88% / 100% |
+
+MADAR has no UAE label, so Emirati (Ahmed) can only be matched at region level (Gulf). The fourth condition, *hardened*, is described below; its run is pending (free-tier daily limit).
+
+### Analysis
+
+- **No condition leaked another character's knowledge.** Asked about things only another suspect knew (for example, asking Kareem what Layal's camera recorded), every condition said it didn't know. With this model, a single prompt that holds the whole case did not leak on direct questions, so the advantage of separate agents here is a guarantee by construction rather than a measured difference. A weaker model, or longer games, may behave differently.
+- **Dialect bleed is where one model playing everyone falls short.** When one model voices all five suspects, the Syrian character drifts into Jordanian: MADAR placed 5 of Layal's 8 replies in Amman and only 1 in Damascus. As a separate agent she was placed in Amman 2 of 8 times, and with the checker 7 of 8 replies were Syrian (Damascus or Aleppo) and none Jordanian. In a shared context the majority dialect pulls the minority one toward it. This is a small sample (8 replies per condition) and worth testing at scale, but it is the clearest difference between the conditions.
+- **The weak point is generic pressure.** In every condition, Kareem and Hamada gave up their secrets to "I know you're lying, confess!" with no evidence, which the case rules do not allow. The continuity checker helped slightly (82% of secrets kept vs 73%). This motivated the *hardened* mode: stricter secret rules, and a checker that blocks a secret revealed before its condition is met and asks the suspect to deflect. The game now uses this mode.
+- **"Cracks when confronted" (80% for the agent conditions) is partly an artefact of the previous point**: Hamada had already confessed under pressure, so when he was later confronted with the evidence he moved on to the next part of his story instead of repeating the admission.
+- **The judge over-flagged "breaks character".** On manual review, only one flagged reply really broke the fourth wall (in the one-model condition, Kareem said "I won't break character!"). The others were in-character denials such as "I'm not a language model, I'm Hamada the juice guy!". Corrected, character breaks are 1 of 35 for one model playing everyone and 0 of 35 for both agent conditions.
+
+### Limitations
+
+35 questions per condition is a pilot; one difference of a single reply moves a rate by 3 to 9 points. The same model plays and judges, so labels may share its blind spots; the judge must quote the reply for every clue it labels, and code checks the quote, which limits but does not remove this. The free tier's daily request limit (500 per model) set the size of the run.
+
+### Future work
+
+Run the hardened condition and a second model family as judge (Groq Llama); scale the dialect-bleed test with more characters per dialect; a second case to check that results are not specific to this story.
 
 ## Run it
 
