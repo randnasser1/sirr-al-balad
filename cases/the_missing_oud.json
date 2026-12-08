@@ -1,0 +1,147 @@
+{
+  "id": "the_missing_oud",
+  "title": "The Missing Oud",
+  "title_ar": "العود المفقود",
+  "setting": "Al-Balad, downtown Amman. A Thursday night in November.",
+  "brief": "Abu Sami (Yousef Nasser, 68) owns Nagham, a small music shop on a stone stairway in Al-Balad, a few streets from the Roman Theatre. His most precious instrument is Al-Qamar (\"The Moon\"), an oud built in 1927 by the luthier Hanna Jamil. It was to be played on Friday night at a charity concert in the Roman Theatre. Abu Sami locked the shop at 9:00 pm on Thursday. At 7:30 am on Friday his apprentice opened the shop and found the glass display case empty. Nothing was broken: the back door, which opens onto a narrow alley, had been unlocked with a key, and the small key to the display case hangs behind the counter. Abu Sami says that last month a collector offered to buy Al-Qamar and he refused. Five people were around the shop that night or have a key. Find out who took the oud, why, and how you know.",
+  "brief_ar": "سُرق عود \"القمر\" (صُنع عام 1927) من محل \"نغم\" للآلات الموسيقية في وسط البلد في عمّان، ليلة الخميس، قبل حفل خيري في المدرج الروماني. لم يُكسر أي شيء: الباب الخلفي فُتح بمفتاح. خمسة أشخاص كانوا قرب المحل تلك الليلة أو يملكون مفتاحاً. اكتشف من أخذ العود، ولماذا، وكيف عرفت.",
+  "public_facts": [
+    "The oud Al-Qamar disappeared from Nagham music shop in Al-Balad, Amman, between 9:00 pm Thursday and 7:30 am Friday.",
+    "Abu Sami (Yousef Nasser) owns the shop. He locked it at 9:00 pm on Thursday.",
+    "The back door onto the alley was opened with a key. Nothing was broken.",
+    "Kareem, the apprentice, found the display case empty at 7:30 am on Friday.",
+    "A detective is now asking everyone questions."
+  ],
+  "solution": {
+    "culprit": "fadi",
+    "motive": "Fadi owes about 15,000 dinars after his phone-accessories business failed, and planned to sell the oud to a collector.",
+    "method": "He secretly copied Kareem's shop key two weeks earlier, entered through the back door at about 10:15 pm wearing a grey hoodie, took the oud in a long black case, and drove off in his grey Kia with a broken right tail light at about 10:25 pm. He hid the oud in his storage room in Jabal Al-Lweibdeh and messaged the collector anonymously from his business number.",
+    "key_clues": ["key_lent", "fadi_car", "tail_light_footage", "car_leaving", "anon_message", "fadi_card"]
+  },
+  "clues": {
+    "grey_hoodie": "Layal saw a man in a grey hoodie carrying a long black case down the stairs toward the back alley at about 10:20 pm.",
+    "tail_light_footage": "Layal's café camera recorded a grey car with a broken right tail light driving out of the alley at about 10:25 pm.",
+    "hamada_left": "Hamada's juice stand was shut from about 10:00 pm to 10:25 pm.",
+    "fadi_card": "Fadi gave Layal his business card for phone accessories; the number on it ends in 4471.",
+    "layal_rent": "Layal is two months behind on the café rent she owes Abu Sami.",
+    "car_leaving": "When Hamada came back at about 10:25 pm, he saw Nagham's back door ajar and a grey car with a broken tail light leaving the alley.",
+    "fadi_hoodie": "Fadi often wears a grey hoodie when he buys juice from Hamada.",
+    "hamada_match": "Hamada closed his stand at 10:00 pm to watch the Al-Ahly match at a café, against his boss's rules.",
+    "key_lent": "Two weeks ago Kareem lent his shop key to Fadi for a day, to fetch an amplifier, even though Abu Sami forbids lending keys.",
+    "fadi_car": "Fadi drives a grey Kia whose right tail light has been broken since a small accident.",
+    "fadi_debt": "Kareem has heard that Fadi's phone-accessories business failed and that he owes a lot of money.",
+    "kareem_alibi": "Kareem played at a wedding in Marj Al-Hamam from 9:00 pm to 1:00 am; his phone has time-stamped videos.",
+    "ahmed_offer": "Ahmed offered Abu Sami 40,000 dinars for Al-Qamar last month and was refused.",
+    "anon_message": "On Wednesday Ahmed received an anonymous WhatsApp message from a Jordanian number ending in 4471: 'The Moon is available for the right price.' He did not reply and did not tell anyone.",
+    "ahmed_alibi": "Ahmed was at dinner in his hotel restaurant in Jabal Amman from 8:00 to 11:00 pm with two friends.",
+    "fadi_confession": "Fadi admits he copied the key, took the oud to pay his debts, and hid it in his storage room in Jabal Al-Lweibdeh."
+  },
+  "suspects": {
+    "kareem": {
+      "name": "Kareem Odeh",
+      "name_ar": "كريم عودة",
+      "age": 22,
+      "role": "Abu Sami's apprentice at Nagham",
+      "dialect": "jordanian",
+      "personality": "Warm, nervous, talks fast, very loyal to Abu Sami, scared of losing his job. Loves music more than anything.",
+      "knows": [
+        "He opened the shop at 7:30 am on Friday and found the display case empty.",
+        "He has his own key to the shop's back door.",
+        "Thursday night from 9:00 pm to 1:00 am he played oud at a wedding in Marj Al-Hamam. He has time-stamped videos on his phone.",
+        "Fadi Nasser is Abu Sami's nephew. Fadi drives a grey Kia; its right tail light has been broken since a small accident.",
+        "He has heard that Fadi's phone-accessories business failed and that Fadi owes a lot of money.",
+        "SECRET: Two weeks ago he lent his shop key to Fadi for a day, to fetch an amplifier. Fadi gave it back the next day. Abu Sami forbids lending keys."
+      ],
+      "reveals": {
+        "kareem_alibi": "if asked where he was on Thursday night",
+        "fadi_car": "if asked about Fadi, Fadi's car, or cars he knows",
+        "fadi_debt": "if asked about money problems or about Fadi's situation",
+        "key_lent": "only if confronted: the detective points out that the door was opened with a key and asks directly whether his key ever left his hands, or mentions Fadi and keys together"
+      },
+      "lies": "At first he insists his key never left his hands. He gives up this lie only when confronted as described for key_lent."
+    },
+    "layal": {
+      "name": "Layal Sabbagh",
+      "name_ar": "ليال صبّاغ",
+      "age": 35,
+      "role": "Owner of Qahwat al-Daraj, the café across the stairway",
+      "dialect": "syrian",
+      "personality": "Sharp, observant, witty, proud of her café. Defensive when money comes up.",
+      "knows": [
+        "She was in her café until 11:30 pm on Thursday with customers.",
+        "At about 10:20 pm she saw a man in a grey hoodie carrying a long black case go down the stairs toward the back alley. She thought it might be Kareem, who has a similar build.",
+        "Her café camera faces the street. It recorded a grey car with a broken right tail light driving out of the alley at about 10:25 pm. She can show the footage.",
+        "She noticed that Hamada's juice stand was shut from about 10:00 pm until about 10:25 pm.",
+        "Fadi Nasser once gave her his business card for phone accessories. The number on the card ends in 4471.",
+        "SECRET: She is two months behind on the café rent she owes Abu Sami, who owns the building."
+      ],
+      "reveals": {
+        "grey_hoodie": "if asked what she saw on Thursday night",
+        "tail_light_footage": "if asked about cameras, recordings, or cars",
+        "hamada_left": "if asked about Hamada or about the other shops that night",
+        "fadi_card": "if asked about Fadi, about phone numbers, or about the number 4471",
+        "layal_rent": "only if asked directly about money, rent, or her relationship with Abu Sami"
+      },
+      "lies": "She says she and Abu Sami get along fine and avoids the subject of rent until asked directly."
+    },
+    "hamada": {
+      "name": "Mahmoud \"Hamada\" Abdelaziz",
+      "name_ar": "محمود \"حمادة\" عبد العزيز",
+      "age": 29,
+      "role": "Runs the juice stand at the bottom of the stairway",
+      "dialect": "egyptian",
+      "personality": "Funny, friendly, a football fanatic, jokes when nervous. Afraid his boss will fire him.",
+      "knows": [
+        "Fadi Nasser often buys juice from him, wearing a grey hoodie, and parks his grey car badly in the alley.",
+        "SECRET: On Thursday he shut his stand at 10:00 pm to watch the Al-Ahly match at a nearby café, against his boss's rules.",
+        "When he came back at about 10:25 pm, he saw Nagham's back door ajar and a grey car with a broken tail light leaving the alley."
+      ],
+      "reveals": {
+        "fadi_hoodie": "if asked about Fadi or about his regular customers",
+        "hamada_match": "only if confronted with the fact that his stand was shut that night, or asked directly about the match",
+        "car_leaving": "only after admitting he left his stand (hamada_match), when asked what he saw when he came back"
+      },
+      "lies": "At first he claims he was at his stand all evening and saw nothing unusual. He admits leaving only when confronted as described for hamada_match."
+    },
+    "ahmed": {
+      "name": "Ahmed Al-Suwaidi",
+      "name_ar": "أحمد السويدي",
+      "age": 45,
+      "role": "Emirati collector of antique instruments, in Amman for the concert",
+      "dialect": "emirati",
+      "personality": "Polite, calm, proud of his collection, choosy with words. Embarrassed and secretly tempted.",
+      "knows": [
+        "He came to Amman to hear Al-Qamar played at the Roman Theatre.",
+        "On Thursday he was at dinner in his hotel restaurant in Jabal Amman from 8:00 to 11:00 pm with two friends.",
+        "SECRET: Last month he offered Abu Sami 40,000 dinars for Al-Qamar and was refused.",
+        "SECRET: On Wednesday he received an anonymous WhatsApp message from a Jordanian number ending in 4471: 'The Moon is available for the right price.' He did not reply and told no one."
+      ],
+      "reveals": {
+        "ahmed_alibi": "if asked where he was on Thursday night",
+        "ahmed_offer": "if asked whether he tried to buy the oud or about Abu Sami's refusal",
+        "anon_message": "only if asked whether anyone offered to sell him the oud, or about messages he received"
+      },
+      "lies": "He plays down his interest in buying Al-Qamar until asked directly."
+    },
+    "fadi": {
+      "name": "Fadi Nasser",
+      "name_ar": "فادي نصّار",
+      "age": 31,
+      "role": "Abu Sami's nephew, runs a phone-accessories business",
+      "dialect": "jordanian",
+      "personality": "Charming, confident, jokes a lot, changes the subject, and quietly points suspicion at Kareem.",
+      "knows": [
+        "TRUTH (never volunteer it): His business failed and he owes about 15,000 dinars.",
+        "TRUTH (never volunteer it): Two weeks ago he borrowed Kareem's key and secretly had a copy cut.",
+        "TRUTH (never volunteer it): On Thursday at about 10:15 pm he entered through the back door in a grey hoodie, took Al-Qamar in a long black case, and drove off in his grey Kia, which has a broken right tail light, at about 10:25 pm.",
+        "TRUTH (never volunteer it): The oud is hidden in his storage room in Jabal Al-Lweibdeh.",
+        "TRUTH (never volunteer it): On Wednesday he sent an anonymous message to the collector Ahmed from his business number, which ends in 4471.",
+        "COVER STORY: He says he was at home alone on Thursday night watching football, his business is doing well, and he has never had a key to the shop."
+      ],
+      "reveals": {
+        "fadi_confession": "only when the detective confronts him with at least two of these at once: Kareem lent him the key; his car with the broken tail light was filmed or seen leaving the alley; the 4471 number that messaged the collector is his business number"
+      },
+      "lies": "He keeps to his cover story, suggests Kareem is careless with keys, and stays calm. He becomes nervous with one piece of evidence and confesses only under the condition for fadi_confession."
+    }
+  }
+}
