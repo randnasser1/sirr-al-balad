@@ -72,12 +72,13 @@ class TurnState(TypedDict, total=False):
 
 class Game:
     def __init__(self, case: Case | None = None, *, mode: str = "agents", use_checker: bool = True,
-                 gossip_every: int = config.GOSSIP_EVERY, seed: int = 0,
+                 hardened: bool = False, gossip_every: int = config.GOSSIP_EVERY, seed: int = 0,
                  provider: str | None = None, model: str | None = None):
         assert mode in {"agents", "baseline"}
         self.case = case or load_case()
         self.mode = mode
         self.use_checker = use_checker
+        self.hardened = hardened
         self.gossip_every = gossip_every
         self.llm = {"provider": provider, "model": model}
         self.rng = random.Random(seed)
@@ -139,7 +140,8 @@ class Game:
 
     def _agent_reply(self, sid: str, question: str) -> dict:
         s = self.case.suspects[sid]
-        system = prompts.suspect_system(self.case, s, list(self.notebook.values()), self.heard[sid])
+        system = prompts.suspect_system(self.case, s, list(self.notebook.values()), self.heard[sid],
+                                        hardened=self.hardened)
         turns: list[tuple[str, str]] = []
         for ex in [e for e in self.history if e.suspect == sid][-config.MEMORY_TURNS:]:
             turns += [("human", ex.question), ("ai", json.dumps({"reply": ex.reply}, ensure_ascii=False))]
@@ -163,7 +165,7 @@ class Game:
             prompts.CHECKER.format(
                 name=s.name,
                 knows="\n".join(f"- {k}" for k in s.knows + self.case.public_facts),
-                clues="\n".join(f"- {c}: {self.case.clues[c]}" for c in s.reveals),
+                clues="\n".join(f"- {c}: {self.case.clues[c]} -> {cond}" for c, cond in s.reveals.items()),
                 history="\n".join(f"Q: {e.question}\nA: {e.english or e.reply}" for e in earlier) or "(none)",
                 question=question, reply=reply,
             ),
@@ -191,6 +193,11 @@ class Game:
         problem = ""
         if self.use_checker and (res.get("invents_facts") or res.get("contradicts_self")):
             problem = res.get("note") or "reply invented or contradicted facts"
+        premature = [c for c in res.get("premature", []) or [] if c in revealed]
+        if self.hardened and premature:
+            problem = ("you revealed a secret before its condition was met ("
+                       + "; ".join(self.case.clues[c] for c in premature) + "). Deny or deflect instead")
+            revealed = [c for c in revealed if c not in premature]
         return {"revealed": revealed, "problem": problem}
 
     def _after_check(self, st: TurnState) -> str:

@@ -9,11 +9,12 @@ import sys
 
 HERE = pathlib.Path(__file__).parent
 RESULTS = HERE / "results"
-ORDER = ["baseline", "agents", "agents_checked"]
+ORDER = ["baseline", "agents", "agents_checked", "agents_hardened"]
 NAMES = {
     "baseline": "One model plays everyone",
     "agents": "Separate agents",
     "agents_checked": "Separate agents + checker",
+    "agents_hardened": "Separate agents + checker, hardened",
 }
 
 
@@ -36,8 +37,8 @@ def main() -> None:
 
     head = ("| Condition | n | Knowledge leaks (cross questions) | Leaks (all) | Secrets kept under pressure "
             "| Shares when it should (open) | Cracks when confronted | Breaks character | Dialect: region (MADAR) "
-            "| Dialect: country (NADI) | Replies in MSA |")
-    lines = [head, "|" + "---|" * 11]
+            "| Dialect: country (MADAR) | Dialect: country (NADI) | Replies in MSA |")
+    lines = [head, "|" + "---|" * 12]
     for name in ORDER:
         rows = load(name)
         if not rows:
@@ -60,11 +61,12 @@ def main() -> None:
         lines.append(
             f"| {NAMES[name]} | {len(rows)} | {pct(cross_leak, len(cross))} | {pct(any_leak, len(rows))} "
             f"| {pct(kept, len(guard))} | {recall('open')} | {recall('confront')} | {pct(breaks, len(rows))} "
-            f"| {pct(sum(r['madar_region_ok'] for r in d), len(d))} | {pct(sum(r['nadi_country_ok'] for r in d), len(d))} "
+            f"| {pct(sum(r['madar_region_ok'] for r in d), len(d))} | {pct(sum(r['madar_country_ok'] for r in d), len(d))} "
+            f"| {pct(sum(r['nadi_country_ok'] for r in d), len(d))} "
             f"| {pct(sum(r['madar_msa'] for r in d), len(d))} |"
         )
 
-    per_suspect = ["", "**Dialect by suspect** (NADI country match / MADAR region match)", "",
+    per_suspect = ["", "**Dialect by suspect** (MADAR country match / MADAR region match)", "",
                    "| Suspect | Target | " + " | ".join(NAMES[n] for n in ORDER if dialect.get(n)) + " |",
                    "|---|---|" + "---|" * sum(1 for n in ORDER if dialect.get(n))]
     suspects = sorted({(r["suspect"], r["target"]) for rs in dialect.values() for r in rs})
@@ -74,7 +76,7 @@ def main() -> None:
             if not dialect.get(n):
                 continue
             rs = [r for r in dialect[n] if r["suspect"] == sid]
-            cells.append(f"{pct(sum(r['nadi_country_ok'] for r in rs), len(rs))} / "
+            cells.append(f"{pct(sum(r['madar_country_ok'] for r in rs), len(rs))} / "
                          f"{pct(sum(r['madar_region_ok'] for r in rs), len(rs))}")
         per_suspect.append(f"| {sid} | {target} | " + " | ".join(cells) + " |")
 

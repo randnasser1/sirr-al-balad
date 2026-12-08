@@ -3,7 +3,8 @@
 Conditions
   baseline        one model holds the whole case and plays every suspect
   agents          one agent per suspect, private memory only
-  agents_checked  the same, plus the continuity checker (the full game)
+  agents_checked  the same, plus the continuity checker
+  agents_hardened stricter secret rules; the checker also blocks secrets revealed too early (the game)
 
 Usage
   python -m eval.run_eval                      # all conditions, resumable
@@ -32,6 +33,7 @@ CONDITIONS = {
     "baseline": {"mode": "baseline", "use_checker": False},
     "agents": {"mode": "agents", "use_checker": False},
     "agents_checked": {"mode": "agents", "use_checker": True},
+    "agents_hardened": {"mode": "agents", "use_checker": True, "hardened": True},
 }
 
 JUDGE = """You label one reply from a character in a mystery game. Be strict and literal.

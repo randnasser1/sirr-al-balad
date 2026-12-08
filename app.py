@@ -124,14 +124,14 @@ def _render_chat(game: Game | None, english: bool) -> list[dict]:
 # ---------- events ----------
 
 def new_game(english: bool):
-    game = Game()
+    game = Game(hardened=True)
     return (game, _render_chat(game, english), _notebook_md(game), _overheard_md(game, english),
             _status_md(game), "", "")
 
 
 def ask(game: Game | None, suspect: str, question: str, english: bool):
     question = (question or "").strip()
-    game = game or Game()
+    game = game or Game(hardened=True)
     if not question:
         gr.Warning("Type a question or click one of the suggestions.")
     elif not suspect:
