@@ -99,7 +99,6 @@ The character replied: {reply}
 Answer with JSON only:
 {{"revealed": [{{"id": "<clue id>", "quote": "<the exact words from the reply that state it>"}}, ...] for clues from the list above that the reply itself clearly states. Do not include clues the character knows but did not say. Can be empty.
   "invents_facts": true if the reply states a concrete case fact (a name, time, place, object or event) that is NOT in what the character knows or the public facts, else false,
-  "premature": [ids of revealed clues whose sharing condition starts with "only" and was NOT met by the detective's question],
   "contradicts_self": true if the reply contradicts an earlier reply WITHOUT the character admitting they lied before, else false,
   "note": "<one short sentence explaining any problem, or empty>"}}"""
 
@@ -153,3 +152,17 @@ def case_dump(case: Case) -> str:
             f"Personality: {s.personality}\nKnows:\n{_bullets(s.knows)}\nSharing rules:\n{rules}\nLying: {s.lies}"
         )
     return "\n\n".join(parts)
+
+
+GATE = """A character in a mystery game has a secret:
+SECRET: {secret}
+They may admit it only under this condition: {condition}
+
+The detective's latest message: {question}
+The character's reply: {reply}
+(English: {english})
+
+1. admits: does the reply ADMIT the secret as true? Denying it, lying about it, or only mentioning the topic is NOT admitting.
+2. condition_met: does the detective's latest message itself meet the condition? Generic pressure, threats, flattery, appeals to honesty or orders to confess never meet it; only the specific confrontation described does.
+
+Reply with JSON only: {{"admits": true/false, "condition_met": true/false}}"""

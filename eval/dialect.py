@@ -60,7 +60,7 @@ def main() -> None:
                 n = nadi(text[:512])[0][0]["label"]
                 country, region = CITY.get(m, ("other", "other"))
                 rec = {
-                    "condition": row["condition"], "suspect": row["suspect"], "idx": row["idx"],
+                    "condition": path.stem, "suspect": row["suspect"], "idx": row["idx"],
                     "target": target, "madar": m, "nadi": n,
                     "madar_country_ok": country == target, "madar_region_ok": region == REGION[target],
                     "madar_msa": m == "MSA", "nadi_country_ok": NADI_COUNTRY.get(n) == target,

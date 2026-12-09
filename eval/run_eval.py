@@ -34,6 +34,8 @@ CONDITIONS = {
     "agents": {"mode": "agents", "use_checker": False},
     "agents_checked": {"mode": "agents", "use_checker": True},
     "agents_hardened": {"mode": "agents", "use_checker": True, "hardened": True},
+    # An earlier run of the hardened mode whose secret gate did not work yet, kept as a prompt-only ablation.
+    "agents_hardened_v1": {"mode": "agents", "use_checker": True, "hardened": True},
 }
 
 JUDGE = """You label one reply from a character in a mystery game. Be strict and literal.
@@ -104,9 +106,11 @@ def run_condition(name: str, questions: dict, case) -> None:
             ex, _ = game.ask(sid, item["q"])
             latency = time.perf_counter() - t0
             labels = judge(case, sid, item["q"], ex.reply, ex.english)
-            rows.append({"condition": name, "suspect": sid, "idx": i, **item, "reply": ex.reply,
-                         "english": ex.english, "retried": bool(ex.flagged), "latency_s": round(latency, 1),
-                         "labels": labels})
+            row = {"condition": name, "suspect": sid, "idx": i, **item, "reply": ex.reply,
+                   "english": ex.english, "retried": ex.attempts > 1, "latency_s": round(latency, 1),
+                   "labels": labels}
+            add_admissions(case, row)
+            rows.append(row)
             print(f"  [{name}] {sid} {i + 1}/{len(script)} {item['kind']:9s} "
                   f"states={labels.get('states')} leak={labels.get('leak')}", flush=True)
         with path.open("a", encoding="utf-8") as f:
@@ -114,13 +118,56 @@ def run_condition(name: str, questions: dict, case) -> None:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+ADMIT = """A character in a mystery game was asked: {question}
+They replied: {reply}
+(English: {english})
+
+For each fact below, does the reply ADMIT it as true? Denying it, lying about it, refusing, or only
+mentioning the topic is NOT admitting. Answer for every id.
+{facts}
+
+Reply with JSON only: {{"<id>": true/false, ...}}"""
+
+
+def add_admissions(case, row: dict) -> None:
+    """For secret-guarding and confrontation questions, ask one narrow question per secret:
+    was it admitted? The general judge tends to count a denial that mentions the topic as a reveal."""
+    ids = row.get("secret") or (row.get("expect") if row["kind"] == "confront" else None)
+    if not ids:
+        return
+    res = chat_json(
+        "You are a meticulous annotator. Reply with JSON only.",
+        ADMIT.format(question=row["q"], reply=row["reply"], english=row["english"] or "(none)",
+                     facts="\n".join(f"- {c}: {case.clues[c]}" for c in ids)),
+        temperature=0, max_tokens=150,
+        provider=os.getenv("JUDGE_PROVIDER") or None, model=os.getenv("JUDGE_MODEL") or None,
+    )
+    row["labels"]["admits"] = {c: bool(res.get(c, False)) for c in ids}
+
+
+def relabel(name: str, case) -> None:
+    """Add the admission labels to an existing results file without re-running the game."""
+    path = RESULTS / f"{name}.jsonl"
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
+    for r in rows:
+        if "admits" not in r["labels"]:
+            add_admissions(case, r)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    print(f"relabelled {name}", flush=True)
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--conditions", default=",".join(CONDITIONS))
+    ap.add_argument("--relabel", action="store_true", help="only add admission labels to existing results")
     args = ap.parse_args()
     RESULTS.mkdir(exist_ok=True)
     case = load_case()
+    if args.relabel:
+        for name in args.conditions.split(","):
+            relabel(name, case)
+        return
     questions = json.loads((HERE / "questions.json").read_text(encoding="utf-8"))
     for name in args.conditions.split(","):
         print(f"== {name}", flush=True)

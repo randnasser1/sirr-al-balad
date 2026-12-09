@@ -49,6 +49,7 @@ class Exchange:
     english: str
     clues: list[str] = field(default_factory=list)
     flagged: str = ""
+    attempts: int = 1
 
 
 @dataclass
@@ -185,6 +186,14 @@ class Game:
                 out.append(cid)
         return out
 
+    def gate(self, clue_id: str, condition: str, question: str, reply: str, english: str) -> dict:
+        return chat_json(
+            "You answer two narrow yes/no questions precisely. Reply with JSON only.",
+            prompts.GATE.format(secret=self.case.clues[clue_id], condition=condition, question=question,
+                                reply=reply, english=english or "(none)"),
+            temperature=0, max_tokens=120, **self.llm,
+        )
+
     def _check(self, st: TurnState) -> TurnState:
         if not st.get("reply"):
             return {"revealed": [], "problem": "empty reply" if st["attempts"] < 2 else ""}
@@ -193,7 +202,15 @@ class Game:
         problem = ""
         if self.use_checker and (res.get("invents_facts") or res.get("contradicts_self")):
             problem = res.get("note") or "reply invented or contradicted facts"
-        premature = [c for c in res.get("premature", []) or [] if c in revealed]
+        # Gated secrets get one narrow question each: is this an admission, and was it earned?
+        premature = []
+        reveals = self.case.suspects[st["suspect"]].reveals
+        for c in [c for c in revealed if reveals[c].startswith("only")]:
+            gate = self.gate(c, reveals[c], st["question"], st["reply"], st["english"])
+            if not gate.get("admits", True):
+                revealed.remove(c)  # a denial mentioning the topic is not a clue
+            elif not gate.get("condition_met", True):
+                premature.append(c)
         if self.hardened and premature:
             problem = ("you revealed a secret before its condition was met ("
                        + "; ".join(self.case.clues[c] for c in premature) + "). Deny or deflect instead")
@@ -205,7 +222,7 @@ class Game:
 
     def _record(self, st: TurnState) -> TurnState:
         ex = Exchange(st["suspect"], st["question"], st.get("reply") or "...", st.get("english", ""),
-                      st.get("revealed", []), st.get("problem", ""))
+                      st.get("revealed", []), st.get("problem", ""), st.get("attempts", 1))
         self.history.append(ex)
         for c in ex.clues:
             self.notebook.setdefault(c, self.case.clues[c])

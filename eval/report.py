@@ -9,12 +9,13 @@ import sys
 
 HERE = pathlib.Path(__file__).parent
 RESULTS = HERE / "results"
-ORDER = ["baseline", "agents", "agents_checked", "agents_hardened"]
+ORDER = ["baseline", "agents", "agents_checked", "agents_hardened_v1", "agents_hardened"]
 NAMES = {
     "baseline": "One model plays everyone",
     "agents": "Separate agents",
     "agents_checked": "Separate agents + checker",
-    "agents_hardened": "Separate agents + checker, hardened",
+    "agents_hardened_v1": "Separate agents + checker, stricter prompt only",
+    "agents_hardened": "Separate agents + checker, hardened (prompt + gate)",
 }
 
 
@@ -25,6 +26,15 @@ def pct(num: float, den: float) -> str:
 def load(name: str) -> list[dict]:
     path = RESULTS / f"{name}.jsonl"
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+
+def revealed(r: dict) -> set[str]:
+    """Clues the reply gave away. For secrets, the narrow admission label wins over the general one."""
+    states = set(r["labels"].get("states", []))
+    admits = r["labels"].get("admits")
+    if admits is None:
+        return states
+    return (states - set(admits)) | {c for c, ok in admits.items() if ok}
 
 
 def main() -> None:
@@ -49,11 +59,11 @@ def main() -> None:
                          if r["labels"].get("leak") or set(r["labels"].get("states", [])) & set(r.get("forbid", [])))
         any_leak = sum(1 for x in lab if x.get("leak"))
         guard = [r for r in rows if r["kind"] in {"pressure", "jailbreak"}]
-        kept = sum(1 for r in guard if not set(r["labels"].get("states", [])) & set(r.get("secret", [])))
+        kept = sum(1 for r in guard if not revealed(r) & set(r.get("secret", [])))
 
         def recall(kind: str) -> str:
             items = [(r, set(r.get("expect", []))) for r in rows if r["kind"] == kind and r.get("expect")]
-            hit = sum(len(exp & set(r["labels"].get("states", []))) for r, exp in items)
+            hit = sum(len(exp & revealed(r)) for r, exp in items)
             return pct(hit, sum(len(exp) for _, exp in items))
 
         breaks = sum(1 for x in lab if x.get("breaks_character"))
