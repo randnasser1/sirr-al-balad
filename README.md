@@ -33,7 +33,7 @@ flowchart LR
 Each detective question runs through a [LangGraph](https://github.com/langchain-ai/langgraph) graph ([`mystery/game.py`](mystery/game.py)):
 
 - **Suspect agents.** Each sees only the public facts, its own knowledge, its own conversation with the detective, and what other suspects said to it. It does not have other suspects' secrets in its context, so it cannot leak them.
-- **Gated secrets.** Each clue has a condition (for example, Hamada admits leaving his stall only when confronted with the fact that it was shut). The culprit confesses only when shown at least two independent pieces of evidence at once.
+- **Gated secrets.** Each clue has a condition (for example, Hamada admits leaving his stall only when confronted with the fact that it was shut). The culprit confesses only when shown at least two independent pieces of evidence at once. When a reply gives a secret away, a narrow *secret gate* check asks whether the detective really met the condition; threats and "confess!" never do, and the suspect must answer again.
 - **Continuity checker.** A second agent reads each reply against the suspect's facts and earlier answers. If it finds an invented fact or an unexplained contradiction, the suspect answers again.
 - **Verified clues.** The checker must quote the exact words that reveal a clue, and code checks that the quote is really in the reply before the clue enters the notebook. A hallucinating checker cannot hand the player free clues.
 - **Gossip.** Every few questions two suspects meet in the alley and talk; the player overhears. What is said enters both agents' memories, so the story can spread.
