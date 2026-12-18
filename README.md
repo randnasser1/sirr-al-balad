@@ -12,11 +12,11 @@ The oud *Al-Qamar* (1927) has vanished from a music shop in Al-Balad, downtown A
 
 | Suspect | Role | From | Speaks |
 |---|---|---|---|
-| Ammar Al-Obaidi | The shop's apprentice, studying the oud | Baghdad | Iraqi (Baghdadi) Arabic |
+| Ammar Al-Jubouri | The shop's apprentice, studying the oud | Baghdad | Iraqi (Baghdadi) Arabic |
 | Layal Sabbagh | Owner of the café across the stairway | Damascus | Syrian (Damascene) Arabic |
 | Mahmoud "Hamada" Shehata | Runs the juice stand below | Cairo | Egyptian (Cairene) Arabic |
 | Saeed Al-Shamsi | Collector of antique instruments, in Amman for the concert | Abu Dhabi | Emirati Arabic |
-| Fadi Nasser | The shop owner's nephew | Amman | Jordanian (Ammani) Arabic |
+| Fadi Khasawneh | The shop owner's nephew | Amman | Jordanian (Ammani) Arabic |
 
 All characters, shops and events are fictional. The whole case, including who knows what and what makes each suspect talk, is one JSON file ([`cases/the_missing_oud.json`](cases/the_missing_oud.json)), so new cases need no code.
 
