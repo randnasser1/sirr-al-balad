@@ -24,6 +24,7 @@ class Suspect:
     # Shown in the game, never sent to the model unless noted.
     origin: str = ""  # also in the suspect's prompt
     origin_ar: str = ""
+    role_ar: str = ""
     greeting: str = ""
     greeting_en: str = ""
     ask: list[dict] = field(default_factory=list)  # suggested questions in the suspect's dialect
@@ -43,6 +44,7 @@ class Case:
     solution: dict
     suspects: dict[str, Suspect] = field(default_factory=dict)
     motives: list[dict] = field(default_factory=list)
+    clues_ar: dict[str, str] = field(default_factory=dict)  # the game's Arabic interface
 
     def owner_of(self, clue_id: str) -> str | None:
         for sid, s in self.suspects.items():

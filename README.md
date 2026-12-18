@@ -23,6 +23,8 @@ All characters, shops and events are fictional. The whole case, including who kn
 ## The game
 
 - **One step at a time.** The game walks you through it: open the case file, meet the suspects, question them, then accuse. A "Next step" tip under the suspect's name always says what to do next, and it works on a phone.
+- **Always within reach.** The suspects stay pinned to the top while you scroll, so switching who you question is one tap. The case file and your notebook open as pop-ups from the same bar (side tabs on a laptop).
+- **English or Ammani Arabic.** One button switches the whole interface to Arabic in the Amman dialect, right to left, including the clues and the verdict. The suspects keep their own dialects either way.
 - **20 questions** before the concert at the Roman Theatre starts. Then you name the thief, the motive and the clues that prove it, in three short steps.
 - **Suggested questions in each suspect's own dialect**: the detective asks Ammar *«وين چنت ليلة الخميس؟»* in Iraqi, Hamada *«كنت فين ليلة الخميس يا حمادة؟»* in Egyptian, and so on, each with an English gloss. Under each suspect's name are a few words that give the dialect away.
 - **Leads unlocked by evidence.** Once the notebook holds the right clues, the game suggests the confrontation they make possible (for example, Hamada's stall was shut, so ask him where he was). Clues come only from what suspects really said, verified in code.
