@@ -50,6 +50,7 @@ class Exchange:
     clues: list[str] = field(default_factory=list)
     flagged: str = ""
     attempts: int = 1
+    notes: list[str] = field(default_factory=list)  # why earlier drafts were sent back
 
 
 @dataclass
@@ -67,6 +68,7 @@ class TurnState(TypedDict, total=False):
     english: str
     revealed: list[str]
     problem: str
+    problems: list[str]
     attempts: int
     gossip: Gossip | None
 
@@ -74,7 +76,7 @@ class TurnState(TypedDict, total=False):
 class Game:
     def __init__(self, case: Case | None = None, *, mode: str = "agents", use_checker: bool = True,
                  hardened: bool = False, gossip_every: int = config.GOSSIP_EVERY, seed: int = 0,
-                 provider: str | None = None, model: str | None = None):
+                 provider: str | None = None, model: str | list[str] | None = None):
         assert mode in {"agents", "baseline"}
         self.case = case or load_case()
         self.mode = mode
@@ -94,7 +96,8 @@ class Game:
     def ask(self, suspect: str, question: str) -> tuple[Exchange, Gossip | None]:
         if suspect not in self.case.suspects:
             raise KeyError(suspect)
-        out = self._graph.invoke({"suspect": suspect, "question": question.strip(), "attempts": 0})
+        out = self._graph.invoke({"suspect": suspect, "question": question.strip(), "attempts": 0,
+                                  "problems": []})
         return self.history[-1], out.get("gossip")
 
     def accuse(self, suspect: str, reasoning: str) -> dict:
@@ -112,6 +115,35 @@ class Game:
         result.setdefault("correct_culprit", suspect == sol["culprit"])
         result["correct_culprit"] = suspect == sol["culprit"]  # never trust the model on this
         return result
+
+    def score_accusation(self, suspect: str, motive: str, evidence: list[str]) -> dict:
+        """Score an accusation in code, with no model call: culprit 50, motive 20, evidence 30.
+
+        Evidence counts only clues the detective really found and cited. Each part of the case
+        it proves (for example how the thief got in, or that they were at the scene) is worth
+        10 points; a cited confession proves everything. Each cited clue that does not support
+        the solution costs 5.
+        """
+        sol = self.case.solution
+        culprit_ok = suspect == sol["culprit"]
+        motive_ok = culprit_ok and motive == sol.get("motive_id")
+        cited = {c for c in evidence if c in self.notebook}
+        supporting = set(sol.get("supporting", sol["key_clues"]))
+        bad = sorted(cited - supporting)
+        confessed = sol.get("confession") in cited
+        proven = {g["id"]: confessed or any(set(combo) <= cited for combo in g["any"]) for g in sol.get("proof", [])}
+        if proven:
+            raw = 30 if confessed else round(30 * sum(proven.values()) / len(proven))
+        else:  # a case file without proof groups: 10 points per supporting clue
+            raw = min(30, 10 * len(cited & supporting))
+        evidence_pts = max(0, raw - 5 * len(bad)) if culprit_ok else 0
+        return {
+            "correct_culprit": culprit_ok, "correct_motive": motive_ok, "confessed": confessed,
+            "culprit_pts": 50 if culprit_ok else 0, "motive_pts": 20 if motive_ok else 0,
+            "evidence_pts": evidence_pts, "proven": proven, "bad": bad,
+            "score": (50 if culprit_ok else 0) + (20 if motive_ok else 0) + evidence_pts,
+            "questions": len(self.history),
+        }
 
     # ---------- graph ----------
 
@@ -215,14 +247,18 @@ class Game:
             problem = ("you revealed a secret before its condition was met ("
                        + "; ".join(self.case.clues[c] for c in premature) + "). Deny or deflect instead")
             revealed = [c for c in revealed if c not in premature]
-        return {"revealed": revealed, "problem": problem}
+        problems = list(st.get("problems", []))
+        if problem and st["attempts"] < 2:
+            problems.append("gate" if premature and self.hardened else "continuity")
+        return {"revealed": revealed, "problem": problem, "problems": problems}
 
     def _after_check(self, st: TurnState) -> str:
         return "answer" if st.get("problem") and st["attempts"] < 2 else "record"
 
     def _record(self, st: TurnState) -> TurnState:
         ex = Exchange(st["suspect"], st["question"], st.get("reply") or "...", st.get("english", ""),
-                      st.get("revealed", []), st.get("problem", ""), st.get("attempts", 1))
+                      st.get("revealed", []), st.get("problem", ""), st.get("attempts", 1),
+                      list(st.get("problems", [])))
         self.history.append(ex)
         for c in ex.clues:
             self.notebook.setdefault(c, self.case.clues[c])

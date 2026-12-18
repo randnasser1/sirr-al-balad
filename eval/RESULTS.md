@@ -10,8 +10,8 @@
 
 | Suspect | Target | One model plays everyone | Separate agents | Separate agents + checker | Separate agents + checker, stricter prompt only | Separate agents + checker, hardened (prompt + gate) |
 |---|---|---|---|---|---|---|
-| ahmed | emirati | 0% / 71% | 0% / 71% | 0% / 71% | 0% / 71% | 0% / 71% |
+| ammar | jordanian | 86% / 86% | 86% / 100% | 71% / 86% | 86% / 100% | 86% / 100% |
 | fadi | jordanian | 67% / 100% | 50% / 100% | 50% / 100% | 67% / 100% | 50% / 100% |
 | hamada | egyptian | 100% / 100% | 100% / 100% | 86% / 86% | 100% / 100% | 86% / 86% |
-| kareem | jordanian | 86% / 86% | 86% / 100% | 71% / 86% | 86% / 100% | 86% / 100% |
 | layal | syrian | 12% / 88% | 50% / 100% | 88% / 100% | 100% / 100% | 75% / 100% |
+| saeed | emirati | 0% / 71% | 0% / 71% | 0% / 71% | 0% / 71% | 0% / 71% |

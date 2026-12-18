@@ -57,3 +57,31 @@ CASE_PATH = ROOT / "cases" / "the_missing_oud.json"
 GOSSIP_EVERY = int(os.getenv("GOSSIP_EVERY", "3"))
 # Earlier exchanges each suspect remembers word for word.
 MEMORY_TURNS = 8
+
+# ---------- the public game (app.py); the evaluation never uses these ----------
+
+# Questions a detective may ask before the concert starts.
+QUESTION_LIMIT = int(os.getenv("QUESTION_LIMIT", "20"))
+# Longest question accepted, in characters.
+MAX_QUESTION_CHARS = 400
+# Link shown in the share text after a game.
+PUBLIC_URL = os.getenv("PUBLIC_URL", "https://github.com/randnasser1/sirr-al-balad")
+
+# Free models tried in order: when one is overloaded or out of its daily quota, the next answers.
+# Entries are "model" (LLM_PROVIDER) or "provider:model". GAME_MODELS overrides the default.
+GAME_CHAINS = {
+    "gemini": ["gemini-3.1-flash-lite", "gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite",
+               "gemma-4-31b-it", "gemma-4-26b-a4b-it"],
+    "groq": ["llama-3.3-70b-versatile"],
+    "ollama": ["qwen2.5:3b"],
+}
+
+
+def game_models() -> list[str]:
+    """The model chain the public game uses. A Groq key, if present, adds Groq as a last resort."""
+    custom = os.getenv("GAME_MODELS", "").strip()
+    provider = os.getenv("LLM_PROVIDER", "gemini").lower()
+    chain = [m.strip() for m in custom.split(",") if m.strip()] if custom else list(GAME_CHAINS.get(provider, []))
+    if provider != "groq" and os.getenv("GROQ_API_KEY"):
+        chain.append("groq:llama-3.3-70b-versatile")
+    return chain

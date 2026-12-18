@@ -33,8 +33,8 @@ CITY = {
     "TUN": ("tunisian", "maghreb"), "SFX": ("tunisian", "maghreb"),
     "TRI": ("libyan", "maghreb"), "BEN": ("libyan", "maghreb"), "MSA": ("msa", "msa"),
 }
-REGION = {"jordanian": "levant", "syrian": "levant", "egyptian": "egypt", "emirati": "gulf"}
-NADI_COUNTRY = {"Jordan": "jordanian", "Syria": "syrian", "Egypt": "egyptian", "UAE": "emirati"}
+REGION = {"jordanian": "levant", "syrian": "levant", "egyptian": "egypt", "emirati": "gulf", "iraqi": "iraq"}
+NADI_COUNTRY = {"Jordan": "jordanian", "Syria": "syrian", "Egypt": "egyptian", "UAE": "emirati", "Iraq": "iraqi"}
 
 
 def main() -> None:

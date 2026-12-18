@@ -21,6 +21,13 @@ class Suspect:
     knows: list[str]
     reveals: dict[str, str]
     lies: str
+    # Shown in the game, never sent to the model unless noted.
+    origin: str = ""  # also in the suspect's prompt
+    origin_ar: str = ""
+    greeting: str = ""
+    greeting_en: str = ""
+    ask: list[dict] = field(default_factory=list)  # suggested questions in the suspect's dialect
+    leads: list[dict] = field(default_factory=list)  # questions unlocked by clues in the notebook
 
 
 @dataclass
@@ -35,6 +42,7 @@ class Case:
     clues: dict[str, str]
     solution: dict
     suspects: dict[str, Suspect] = field(default_factory=dict)
+    motives: list[dict] = field(default_factory=list)
 
     def owner_of(self, clue_id: str) -> str | None:
         for sid, s in self.suspects.items():

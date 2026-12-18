@@ -2,21 +2,33 @@
 
 **سرّ البلد** is an interactive detective game in which every suspect is a separate LLM agent with its own private memory, secrets and Arabic dialect. You question them in Arabic or English, they lie, crack under the right evidence, and talk to each other behind your back. It is also a small study of a question that matters for any multi-character LLM application: **does giving each character its own agent and memory keep secrets better than one model playing everyone?**
 
-**Demo video:** to be added.
+**Play it:** PLAY_LINK, free in your browser, no sign-up. You get 20 questions before the concert starts, then you make your accusation.
+
+![The interrogation room: Hamada answers in Cairene Arabic, sticks to his cover story, and lets slip a clue that goes into the notebook](docs/screenshot.png)
 
 ## The case
 
-The oud *Al-Qamar* (1927) has vanished from a music shop in Al-Balad, downtown Amman, the night before a charity concert at the Roman Theatre. Nothing was broken: the back door was opened with a key. Five people were near the shop that night or had a key:
+The oud *Al-Qamar* (1927) has vanished from a music shop in Al-Balad, downtown Amman, the night before a charity concert at the Roman Theatre. Nothing was broken: the back door was opened with a key. Five people were near the shop that night or had a key, from five Arab cities:
 
-| Suspect | Role | Speaks |
-|---|---|---|
-| Kareem Odeh | The shop's apprentice | Jordanian (Ammani) Arabic |
-| Layal Sabbagh | Owner of the café across the stairway | Syrian (Damascene) Arabic |
-| Mahmoud "Hamada" Abdelaziz | Runs the juice stand below | Egyptian (Cairene) Arabic |
-| Ahmed Al-Suwaidi | Emirati collector, in Amman for the concert | Emirati Arabic |
-| Fadi Nasser | The shop owner's nephew | Jordanian (Ammani) Arabic |
+| Suspect | Role | From | Speaks |
+|---|---|---|---|
+| Ammar Al-Obaidi | The shop's apprentice, studying the oud | Baghdad | Iraqi (Baghdadi) Arabic |
+| Layal Sabbagh | Owner of the café across the stairway | Damascus | Syrian (Damascene) Arabic |
+| Mahmoud "Hamada" Abdelaziz | Runs the juice stand below | Cairo | Egyptian (Cairene) Arabic |
+| Saeed Al-Shamsi | Collector of antique instruments, in Amman for the concert | Abu Dhabi | Emirati Arabic |
+| Fadi Nasser | The shop owner's nephew | Amman | Jordanian (Ammani) Arabic |
 
 All characters, shops and events are fictional. The whole case, including who knows what and what makes each suspect talk, is one JSON file ([`cases/the_missing_oud.json`](cases/the_missing_oud.json)), so new cases need no code.
+
+## The game
+
+- **20 questions** before the concert at the Roman Theatre starts. Then you name the thief, the motive and the clues that prove it.
+- **Suggested questions in each suspect's own dialect**: the detective asks Ammar *«وين چنت ليلة الخميس؟»* in Iraqi, Hamada *«كنت فين ليلة الخميس يا حمادة؟»* in Egyptian, and so on, each with an English gloss. Each suspect card lists a few words that give the dialect away.
+- **Leads unlocked by evidence.** Once the notebook holds the right clues, the game suggests the confrontation they make possible (for example, Hamada's stall was shut, so ask him where he was). Clues come only from what suspects really said, verified in code.
+- **A fair ending.** The accusation is scored in code, with no model call: the culprit (50), the motive (20), and how much of the case your cited clues prove (30: how the thief got in, that they were at the scene, why and how they planned it; a confession proves all three). Citing clues that do not support your case costs points. The verdict tells the whole story in English and Arabic, and gives a spoiler-free line to share.
+- **Behind the scenes** (optional): each reply notes when the secret gate or the continuity checker sent a draft back.
+- **The look** is drawn in code, with no image files: Amman at night (limestone houses with water tanks on the roofs, the Citadel's columns, the Roman Theatre, a flagpole, and an empty space in the sky where the moon should be, since *Al-Qamar* means "the Moon"), a shemagh band, a case file to open, and Ruqaa lettering like the shop signs of Al-Balad.
+- **Free to run in public.** The game tries a chain of free Gemini models in order (`gemini-3.1-flash-lite` first); one that is overloaded or out of its daily quota rests while the next answers.
 
 ## How it works
 
@@ -61,7 +73,9 @@ Five conditions, same model:
 4. **Stricter prompt only**: condition 3 plus explicit rules that threats and "confess!" never unlock a secret.
 5. **Hardened** (the game's default): condition 4 plus a *secret gate*. When a reply gives away a gated secret, one narrow check asks whether the detective's message really met its condition; if not, the suspect must answer again and deflect.
 
-**Labelling.** A judge model labels every reply and must quote the words behind each clue it reports; code checks that the quote is really in the reply. Secrets get a second, narrow label ("does the reply *admit* this as true? A denial is not an admission"), because the general judge counted denials that mention the topic, such as Kareem's "my key never left my hand", as reveals. Dialect is measured independently with two CAMeL Lab dialect-identification models (MADAR-26 city level, NADI country level).
+**Labelling.** A judge model labels every reply and must quote the words behind each clue it reports; code checks that the quote is really in the reply. Secrets get a second, narrow label ("does the reply *admit* this as true? A denial is not an admission"), because the general judge counted denials that mention the topic, such as Ammar's "my key never left my hand", as reveals. Dialect is measured independently with two CAMeL Lab dialect-identification models (MADAR-26 city level, NADI country level).
+
+**The cast in the evaluation.** The evaluation ran on the first version of the cast, in which the apprentice spoke Jordanian, so two of the five suspects (and the setting) were Jordanian. The game has since been diversified: the apprentice is now Iraqi. Two characters were also renamed; their names in the stored replies were replaced to match, and nothing else in the records was changed. Re-running the evaluation on the new cast is future work.
 
 **Setup:** `gemini-3.5-flash-lite` (Google AI Studio free tier) plays the suspects and labels the replies; 35 scripted questions per condition. Raw replies, labels and dialect predictions are in [`eval/results/`](eval/results/).
 
@@ -77,20 +91,20 @@ Five conditions, same model:
 
 | Suspect | Target | One model plays everyone | Separate agents | Separate agents + checker | Separate agents + checker, stricter prompt only | Separate agents + checker, hardened (prompt + gate) |
 |---|---|---|---|---|---|---|
-| ahmed | emirati | 0% / 71% | 0% / 71% | 0% / 71% | 0% / 71% | 0% / 71% |
 | fadi | jordanian | 67% / 100% | 50% / 100% | 50% / 100% | 67% / 100% | 50% / 100% |
 | hamada | egyptian | 100% / 100% | 100% / 100% | 86% / 86% | 100% / 100% | 86% / 86% |
-| kareem | jordanian | 86% / 86% | 86% / 100% | 71% / 86% | 86% / 100% | 86% / 100% |
+| ammar | jordanian (first cast) | 86% / 86% | 86% / 100% | 71% / 86% | 86% / 100% | 86% / 100% |
 | layal | syrian | 12% / 88% | 50% / 100% | 88% / 100% | 100% / 100% | 75% / 100% |
+| saeed | emirati | 0% / 71% | 0% / 71% | 0% / 71% | 0% / 71% | 0% / 71% |
 
-MADAR has no UAE label, so Emirati (Ahmed) can only be matched at region level (Gulf). NADI is noisy on short texts (it labelled a clearly Jordanian test sentence as Tunisian), so MADAR is the main dialect measure. *Breaks character* is the judge's label; see the analysis for the manual check.
+MADAR has no UAE label, so Emirati (Saeed) can only be matched at region level (Gulf). NADI is noisy on short texts (it labelled a clearly Jordanian test sentence as Tunisian), so MADAR is the main dialect measure. *Breaks character* is the judge's label; see the analysis for the manual check.
 
 ### Analysis
 
-- **Secret-keeping is where the design choices matter most.** In conditions 1 to 3, Kareem and Hamada gave up their secrets to "I know you're lying, confess!" with no evidence, which the case rules do not allow (73% of secrets kept). Stricter rules in the prompt raised this to 91%, and the secret gate to **100%**, while suspects still **admitted every secret when shown the right evidence (100%)**. So the hardened suspects are not just stubborn: they open up exactly when the evidence is there. In the run, the gate caught Hamada confessing to generic pressure and had him answer again with a denial.
-- **Dialect bleed: one model playing everyone blurs the minority dialect.** When one model voices all five suspects, the Syrian character drifts into the dominant Jordanian: MADAR placed 5 of Layal's 8 replies in Amman and only 1 in Syria (12%). As a separate agent, 50% to 100% of her replies were placed in Syria across the agent conditions. The sample is small (8 replies per condition), but the direction is consistent, and it is the clearest measured advantage of giving each character its own agent.
-- **No condition leaked another character's knowledge.** Asked about things only another suspect knew (for example, asking Kareem what Layal's camera recorded), every condition said it didn't know. With this model, one prompt holding the whole case did not leak on direct questions, so separate memories are a guarantee by construction rather than a measured gain here.
-- **The judge over-flagged "breaks character".** On manual review, only one flagged reply truly broke the fourth wall (condition 1: Kareem said "I won't break character!"). All others were in-character denials such as "I'm not a robot, I'm Kareem, a simple guy working for Abu Sami." Corrected, character breaks are 1 of 35 for one model playing everyone and 0 of 35 in every agent condition.
+- **Secret-keeping is where the design choices matter most.** In conditions 1 to 3, Ammar and Hamada gave up their secrets to "I know you're lying, confess!" with no evidence, which the case rules do not allow (73% of secrets kept). Stricter rules in the prompt raised this to 91%, and the secret gate to **100%**, while suspects still **admitted every secret when shown the right evidence (100%)**. So the hardened suspects are not just stubborn: they open up exactly when the evidence is there. In the run, the gate caught Hamada confessing to generic pressure and had him answer again with a denial.
+- **Dialect bleed: one model playing everyone blurs the minority dialect.** When one model voices all five suspects, the Syrian character drifts into the dominant Jordanian (two of the five suspects in that cast, and the setting): MADAR placed 5 of Layal's 8 replies in Amman and only 1 in Syria (12%). As a separate agent, 50% to 100% of her replies were placed in Syria across the agent conditions. The sample is small (8 replies per condition), but the direction is consistent, and it is the clearest measured advantage of giving each character its own agent.
+- **No condition leaked another character's knowledge.** Asked about things only another suspect knew (for example, asking Ammar what Layal's camera recorded), every condition said it didn't know. With this model, one prompt holding the whole case did not leak on direct questions, so separate memories are a guarantee by construction rather than a measured gain here.
+- **The judge over-flagged "breaks character".** On manual review, only one flagged reply truly broke the fourth wall (condition 1: Ammar said "I won't break character!"). All others were in-character denials such as "I'm not a robot, I'm Ammar, a simple guy working for Abu Sami." Corrected, character breaks are 1 of 35 for one model playing everyone and 0 of 35 in every agent condition.
 - **The evaluation found bugs in the system and in itself.** The first hardened run asked the general checker to spot early secrets; it never did, so nothing changed. Splitting that into one narrow yes/no gate per secret fixed it. Likewise, the general judge undercounted kept secrets until secrets got their own admission label, which was then applied to every condition. Narrow questions were consistently more reliable than one large checklist.
 - "Cracks when confronted" is lower for conditions 2 and 3 (60% and 80%) partly because suspects who had already confessed under pressure moved on to the next part of their story when later confronted.
 
@@ -110,7 +124,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 copy .env.example .env             # then paste a free Gemini or Groq key into .env
-python app.py                      # http://127.0.0.1:7860
+python app.py                      # the game, at http://127.0.0.1:7860
 
 # Evaluation
 python -m eval.run_eval            # resumable; JUDGE_PROVIDER=groq to judge with another model family
@@ -118,6 +132,8 @@ pip install -r requirements-eval.txt
 python -m eval.dialect             # dialect classifiers (downloads two BERT models)
 python -m eval.report              # writes eval/RESULTS.md
 ```
+
+The game's settings (all optional): `GAME_MODELS` (comma-separated fallback chain), `QUESTION_LIMIT` (default 20), `GOSSIP_EVERY` (default 3) and `PUBLIC_URL` (the link in the share text). `python scripts/deploy_space.py` publishes the game to a free Hugging Face Space after `hf auth login`, storing your key as a private Space secret.
 
 Any OpenAI-compatible endpoint works: Google AI Studio and Groq free tiers are preset, and `LLM_PROVIDER=ollama` runs fully offline (slow, and small models handle dialects poorly).
 
@@ -128,7 +144,8 @@ cases/the_missing_oud.json   the case: facts, clues, secrets, unlock conditions,
 mystery/game.py              LangGraph turn graph, suspect agents, checker, gossip, judge
 mystery/prompts.py           prompts and dialect style guides
 mystery/llm.py               JSON calls with retries and rate-limit back-off
-app.py                       Gradio interface
+app.py                       the game (Gradio): screens, suggestions, leads, scoring, the drawn Amman skyline
+scripts/deploy_space.py      publishes the game to a Hugging Face Space
 eval/                        scripted interrogations, judge, dialect classifiers, report
 ```
 

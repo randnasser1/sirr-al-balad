@@ -1,4 +1,9 @@
-"""One small wrapper for every model call: JSON replies, retries and rate limits."""
+"""One small wrapper for every model call: JSON replies, retries and rate limits.
+
+`model` may be one model name, or a list of them (a fallback chain, used by the public game):
+each is tried in turn, and one that is overloaded or out of its free daily quota rests for a
+while so the next player's call goes straight to a model that works.
+"""
 
 from __future__ import annotations
 
@@ -6,6 +11,8 @@ import json
 import logging
 import os
 import re
+import threading
+import time
 from functools import lru_cache
 
 from langchain_openai import ChatOpenAI
@@ -15,9 +22,13 @@ from . import config
 log = logging.getLogger(__name__)
 
 
-@lru_cache(maxsize=8)
+class QuotaExhausted(RuntimeError):
+    """Every model in the fallback chain is resting (quota used up or overloaded)."""
+
+
+@lru_cache(maxsize=16)
 def _client(provider: str, model: str, max_tokens: int, temperature: float,
-            reasoning: str) -> ChatOpenAI:
+            reasoning: str, max_retries: int = 8, timeout: int = 120) -> ChatOpenAI:
     s = config.provider_settings(provider, model)
     if not s["api_key"]:
         raise RuntimeError(
@@ -32,8 +43,8 @@ def _client(provider: str, model: str, max_tokens: int, temperature: float,
         api_key=s["api_key"],
         temperature=temperature,
         max_tokens=max_tokens,
-        max_retries=8,  # backs off on 429s from free tiers
-        timeout=120,
+        max_retries=max_retries,  # backs off on 429s from free tiers
+        timeout=timeout,
         model_kwargs={"response_format": {"type": "json_object"}},
         **kwargs,
     )
@@ -63,12 +74,14 @@ def parse_json(text: str) -> dict | None:
 
 def chat_json(system: str, messages: list[tuple[str, str]] | str, *,
               max_tokens: int = 600, temperature: float = 0.8, retries: int = 2,
-              provider: str | None = None, model: str | None = None) -> dict:
+              provider: str | None = None, model: str | list[str] | tuple[str, ...] | None = None) -> dict:
     """Send a system prompt plus messages and return the JSON object the model replies with.
 
     `messages` is either one user message or a list of (role, text) with role "human" or "ai".
     Returns {} if no valid JSON came back.
     """
+    if isinstance(model, (list, tuple)):
+        return _chat_chain(system, messages, list(model), max_tokens=max_tokens, temperature=temperature)
     s = config.provider_settings(provider, model)
     turns = [("human", messages)] if isinstance(messages, str) else list(messages)
     prompt = [("system", system), *turns]
@@ -89,4 +102,62 @@ def chat_json(system: str, messages: list[tuple[str, str]] | str, *,
         if parsed is not None:
             return parsed
         log.warning("Invalid JSON from model (attempt %d): %.200s", attempt + 1, reply.content)
+    return {}
+
+
+# ---------- fallback chain ----------
+
+_resting: dict[str, float] = {}  # chain entry -> time it may be tried again
+_lock = threading.Lock()
+
+
+def _rest_seconds(exc: Exception) -> float:
+    """How long a model should rest after this error."""
+    status = getattr(exc, "status_code", None)
+    text = str(exc).lower()
+    if status == 429 or "resource_exhausted" in text or "quota" in text:
+        return 3600 if ("perday" in text or "per day" in text or "daily" in text) else 60
+    if status in (400, 404):  # the model or an option is not available on this key
+        return 6 * 3600
+    return 20  # overloaded (503), server error or timeout
+
+
+def _split(entry: str) -> tuple[str | None, str]:
+    if ":" in entry and entry.split(":", 1)[0] in config.PRESETS:
+        provider, model = entry.split(":", 1)
+        return provider, model
+    return None, entry
+
+
+def _chat_chain(system: str, messages: list[tuple[str, str]] | str, chain: list[str], *,
+                max_tokens: int, temperature: float) -> dict:
+    turns = [("human", messages)] if isinstance(messages, str) else list(messages)
+    prompt = [("system", system), *turns]
+    now = time.time()
+    with _lock:
+        ready = [m for m in chain if _resting.get(m, 0) <= now]
+    if not ready:  # all resting: try the one that recovers first rather than failing outright
+        ready = sorted(chain, key=lambda m: _resting.get(m, 0))[:1]
+    last: Exception | None = None
+    for entry in ready:
+        provider, model = _split(entry)
+        s = config.provider_settings(provider, model)
+        if not s["api_key"]:
+            continue
+        for _ in range(2):  # a second try only for a reply that was not valid JSON
+            try:
+                reply = _client(s["provider"], s["model"], max_tokens, temperature, "", 0, 45).invoke(prompt)
+            except Exception as exc:  # noqa: BLE001
+                rest = _rest_seconds(exc)
+                with _lock:
+                    _resting[entry] = time.time() + rest
+                log.warning("%s unavailable, resting %.0fs: %.160s", entry, rest, exc)
+                last = exc
+                break
+            parsed = parse_json(str(reply.content))
+            if parsed is not None:
+                return parsed
+            log.warning("Invalid JSON from %s: %.200s", entry, reply.content)
+    if last is not None:
+        raise QuotaExhausted(str(last)) from last
     return {}

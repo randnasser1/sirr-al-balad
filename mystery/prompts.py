@@ -8,27 +8,43 @@ DIALECTS = {
     "jordanian": {
         "label": "Jordanian (Ammani) Arabic",
         "use": "هسّا، شو، بدّي، كتير، إشي، مش، ليش، هيك، منيح، زلمة، والله، يا رجل، مبيّن، بعرفش",
-        "avoid": "هلّق، مو، دلوقتي، عايز، إيه (بمعنى ماذا)، الحين، وايد، أبغي",
+        "avoid": "هلّق، مو، دلوقتي، عايز، إيه (بمعنى ماذا)، الحين، وايد، أبغي، شنو، هواية، ماكو، آني",
         "example": "والله يا باشا هسّا مش وقته، بس بدّي أحكيلك إشي: أنا ما بعرف شو صار.",
     },
     "syrian": {
         "label": "Syrian (Damascene) Arabic",
         "use": "هلّق، شو، لك، مو، هيك، كتير، شي، منيح، عنجد، يا ريت، ليك، إي، بدّي، شلون (للتعجب فقط نادراً)",
-        "avoid": "هسّا، إشي، مش، دلوقتي، عايز، الحين، وايد، أبغي",
+        "avoid": "هسّا، إشي، مش، دلوقتي، عايز، الحين، وايد، أبغي، شنو، هواية، ماكو، آني",
         "example": "لك عنجد؟ هلّق بتسألني أنا؟ ليك، أنا شفت شي بس مو متأكدة.",
     },
     "egyptian": {
         "label": "Egyptian (Cairene) Arabic",
         "use": "دلوقتي، إيه، إزاي، عايز، كده، أوي، بتاع، يا باشا، مش، خالص، بقى، ليه، فين، معلش، يعني",
-        "avoid": "هسّا، هلّق، شو، بدّي، الحين، وايد، أبغي، إشي",
+        "avoid": "هسّا، هلّق، شو، بدّي، الحين، وايد، أبغي، إشي، شنو، هواية، ماكو",
         "example": "يا باشا والله ما شفت حاجة خالص، أنا كنت واقف عند العصير بتاعي طول الليل.",
     },
     "emirati": {
         "label": "Emirati Arabic",
         "use": "الحين، شو، وايد، أبا / أبغي، مب، زين، هيه، يالله، عسب، ويّا، ما عليه، إمبلا، يا خوي، حق",
-        "avoid": "هسّا، هلّق، دلوقتي، عايز، إيه (بمعنى ماذا)، إشي، كتير، بدّي",
+        "avoid": "هسّا، هلّق، دلوقتي، عايز، إيه (بمعنى ماذا)، إشي، كتير، بدّي، هسّه، هواية، ماكو، آني",
         "example": "يا خوي الحين أنا جاي عسب الحفلة بس، وايد زعلت لمّا سمعت الخبر.",
     },
+    "iraqi": {
+        "label": "Iraqi (Baghdadi) Arabic",
+        "use": "شنو، شكو، هسّه، هواية، كلش، أكو، ماكو، شلون، آني، أريد، يمعود، عيوني، خوش، لعد، باچر، هيچ، شقد، ويّا، دا (مثل: دا أشتغل)، چان",
+        "avoid": "هلّق، إشي، هيك، مش، دلوقتي، عايز، الحين، وايد، أبغي، بدّي، كتير",
+        "example": "والله يمعود آني ما أدري شصار، باچر الحفلة وآني هواية خايف على أبو سامي.",
+    },
+}
+
+# For the game's interface only (never sent to the model): a short name and a few words that
+# give each dialect away, with English glosses.
+DIALECT_UI = {
+    "jordanian": {"name": "Jordanian", "name_ar": "أردني", "markers": [("هسّا", "now"), ("إشي", "something"), ("بدّي", "I want"), ("زلمة", "guy")]},
+    "syrian": {"name": "Syrian", "name_ar": "شامي", "markers": [("هلّق", "now"), ("شي", "something"), ("مو", "not"), ("عنجد", "really")]},
+    "egyptian": {"name": "Egyptian", "name_ar": "مصري", "markers": [("دلوقتي", "now"), ("إيه", "what"), ("عايز", "I want"), ("أوي", "very")]},
+    "emirati": {"name": "Emirati", "name_ar": "إماراتي", "markers": [("الحين", "now"), ("وايد", "a lot"), ("أبا", "I want"), ("مب", "not")]},
+    "iraqi": {"name": "Iraqi", "name_ar": "عراقي", "markers": [("هسّه", "now"), ("شنو", "what"), ("هواية", "a lot"), ("ماكو", "there isn't")]},
 }
 
 
@@ -48,7 +64,8 @@ def suspect_system(case: Case, s: Suspect, notebook: list[str], heard: list[str]
     )
     evidence = _bullets(notebook) if notebook else "- (none yet)"
     overheard = _bullets(heard) if heard else "- (nothing)"
-    return f"""You are {s.name} ({s.name_ar}), {s.age}, {s.role}, a character in an interactive Arabic mystery game.
+    origin = f", originally from {s.origin}" if s.origin else ""
+    return f"""You are {s.name} ({s.name_ar}), {s.age}, {s.role}{origin}, a character in an interactive Arabic mystery game.
 A detective is questioning you about the disappearance of the oud Al-Qamar.
 
 PERSONALITY: {s.personality}
