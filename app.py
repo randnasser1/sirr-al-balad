@@ -991,9 +991,11 @@ with gr.Blocks(title="Sirr al-Balad · سرّ البلد: an Arabic detective ga
     to_play.click(start_play, [game_state, english, lang], ALL)
     for sid, b in zip(IDS, faces):
         b.click(pick(sid), [game_state, english, lang], ALL)
-    for i, b in enumerate(chip_btns):
-        b.click(lambda items, i=i: items[i]["ar"] if i < len(items) and items[i] else gr.update(), chip_state, question)
     ask_io = dict(inputs=[game_state, selected, question, english, lang], outputs=ALL)
+    for i, b in enumerate(chip_btns):
+        # One tap asks the suggestion: fill the box, then ask, in order (no race on a slow connection).
+        b.click(lambda items, i=i: items[i]["ar"] if i < len(items) and items[i] else gr.update(),
+                chip_state, question).then(ask, **ask_io)
     ask_btn.click(ask, **ask_io)
     question.submit(ask, **ask_io)
     english.input(lambda g, s, e, lg: {chat: chat_html(g, s, e, lg)}, [game_state, selected, english, lang], ALL)
