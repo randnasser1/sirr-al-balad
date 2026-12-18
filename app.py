@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import logging
+import os
 import pathlib
 
 import gradio as gr
@@ -662,4 +663,7 @@ with gr.Blocks(title="Sirr al-Balad · سرّ البلد: an Arabic detective ga
 
 
 if __name__ == "__main__":
-    demo.queue(default_concurrency_limit=8).launch(css=CSS, theme=THEME, js=FORCE_LIGHT)
+    port = int(os.getenv("PORT") or os.getenv("GRADIO_SERVER_PORT") or 7860)
+    host = os.getenv("GRADIO_SERVER_NAME") or ("0.0.0.0" if os.getenv("PORT") else "127.0.0.1")
+    print(f"Starting Sirr al-Balad on {host}:{port}", flush=True)
+    demo.queue(default_concurrency_limit=8).launch(server_name=host, server_port=port, css=CSS, theme=THEME, js=FORCE_LIGHT)
