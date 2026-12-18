@@ -2,8 +2,8 @@
 
 A guided flow, one screen at a time: welcome, case file, suspects, questioning,
 accusation, verdict. Single column, so it reads the same on a phone and a laptop.
-The interface speaks English (with a few Arabic touches) or Ammani Arabic; the
-suspects always answer in their own dialects.
+The interface speaks English (with a few Arabic touches) or Ammani Arabic (notes about
+the app itself are in MSA); the suspects always answer in their own dialects.
 
 Run:  python app.py   then open http://127.0.0.1:7860
 """
@@ -58,9 +58,9 @@ FEMALE = {sid for sid, s in CASE.suspects.items() if re.search(r"\b(she|her)\b",
 PALETTE = ["#2f5d9a", "#7b4b6a", "#a8641f", "#2f6b5f", "#6b4f2a", "#5b5f97", "#8a3f3f"]
 COLOR = {sid: PALETTE[i % len(PALETTE)] for i, sid in enumerate(IDS)}
 N_CHIPS = 3
-# How an Ammani speaker would say each dialect marker (for the Arabic interface).
-AMMANI = {"now": "هسّا", "something": "إشي", "I want": "بدّي", "guy": "زلمة", "not": "مش", "really": "عنجد",
-          "what": "شو", "very": "كثير", "a lot": "كثير", "there isn't": "ما في"}
+# Each dialect marker's Modern Standard Arabic word: dialects are explained against MSA.
+MSA = {"now": "الآن", "something": "شيء", "I want": "أريد", "guy": "رجل", "not": "ليس", "really": "حقاً",
+       "what": "ماذا", "very": "جداً", "a lot": "كثيراً", "there isn't": "لا يوجد"}
 
 
 def esc(text: str) -> str:
@@ -142,8 +142,8 @@ T = {
     "nb_sub": ("What the suspects let slip, newest first.", "اللي زلّ من المشتبه فيهم، الأحدث أول."),
     "w_empty": ("Type a question, or tap one of the suggestions.", "اكتب سؤال، أو اكبس على واحد من الاقتراحات."),
     "w_busy": ("The suspects need a short break: the free AI models are busy. Please try again in a minute.",
-               "المشتبه فيهم بدهم استراحة صغيرة: موديلات الذكاء الاصطناعي المجانية مشغولة. جرّب كمان دقيقة."),
-    "w_fail": ("Could not reach the AI model. Please try again.", "ما قدرنا نوصل لموديل الذكاء الاصطناعي. جرّب كمان مرة."),
+               "نماذج الذكاء الاصطناعي المجانية مشغولة الآن. يُرجى المحاولة مجدداً بعد دقيقة."),
+    "w_fail": ("Could not reach the AI model. Please try again.", "تعذّر الوصول إلى نموذج الذكاء الاصطناعي. يُرجى المحاولة مجدداً."),
     "w_who": ("Choose who took the oud.", "اختار مين أخذ العود."),
     "w_why": ("Choose a motive.", "اختار الدافع."),
     "w_none": ("Question at least one suspect before you accuse anyone.", "اسأل واحد عالأقل قبل ما تتهم حدا."),
@@ -219,7 +219,7 @@ def case_papers(lang: str, extra_class: str = "") -> str:
     <div class="paper typed"><div class="paper-head">TIMELINE</div>
       <p><b>Thu 9:00 pm</b> Abu Sami locks the shop.<br><b>Fri 7:30 am</b> The display case is found empty.<br>
       <b>Fri 8:00 pm</b> The concert at the Roman Theatre.</p></div>
-    <div class="paper ar-paper" dir="rtl"><div class="paper-head">الملخّص</div><p>{esc(CASE.brief_ar)}</p></div>
+    <div class="paper ar-paper" dir="rtl"><div class="paper-head">التقرير بالعربي</div><p>{esc(CASE.brief_ar)}</p></div>
   </div>"""
 
 
@@ -250,10 +250,9 @@ def suspects_html(lang: str) -> str:
         d = dialect(sid)
         now = next((w for w, gl in d["markers"] if gl == "now"), "")
         if is_ar(lang):
-            other = "" if s.dialect == "jordanian" else (f' · بيقول «{now}» بدل «هسّا»' if now else "")
-            local = " · من أهل البلد" if s.dialect == "jordanian" else ""
+            says = f' · بيقول «<b>{now}</b>» بدل «الآن»' if now else ""
             info = (f'<div class="sname">{esc(FULL_AR[sid])}</div><div class="srole">{esc(s.role_ar or s.role)}</div>'
-                    f'<div class="sdia">{dialect_name(sid, lang)}، من {esc(city(sid, lang))}{local}{other}</div>')
+                    f'<div class="sdia">{dialect_name(sid, lang)}، من {esc(city(sid, lang))}{says}</div>')
         else:
             info = (f'<div class="sname">{esc(FULL[sid])} <span dir="rtl">{esc(s.name_ar.replace(chr(34), ""))}</span></div>'
                     f'<div class="srole">{esc(s.role)}</div>'
@@ -282,11 +281,8 @@ def who_html(sid: str, lang: str) -> str:
     s = CASE.suspects[sid]
     d = dialect(sid)
     if is_ar(lang):
-        if s.dialect == "jordanian":
-            words = "بيحكي زيّنا بالزبط."
-        else:
-            words = "انتبه لكلماته: " + " · ".join(
-                f'<b>{w}</b> يعني {AMMANI.get(gl, gl)}' for w, gl in d["markers"][:3])
+        words = ("انتبه لكلماتها: " if sid in FEMALE else "انتبه لكلماته: ") + " · ".join(
+            f'<b>{w}</b> يعني «{MSA.get(gl, gl)}»' for w, gl in d["markers"][:3])
         return (f'<div class="who" dir="rtl" style="--c:{COLOR[sid]}"><div class="wname">{esc(FULL_AR[sid])}</div>'
                 f'<details class="dia"><summary>{esc(s.role_ar or s.role)} · {dialect_name(sid, lang)}</summary>'
                 f'<div class="wmeta">من {esc(city(sid, lang))}. {words}</div></details></div>')
@@ -381,12 +377,12 @@ def chat_html(game: Game | None, sid: str, english: bool, lang: str, pending: st
         extra = "".join(f'<div class="newclue"{" dir=rtl" if ar else ""}><b>{"دليل جديد" if ar else "New clue"}</b>'
                         f'{esc(clue(cid, lang))}</div>' for cid in ex.clues)
         if "gate" in ex.notes:
-            extra += (f'<div class="agent" dir="rtl">ورا الكواليس: «بوّابة الأسرار» منعت {esc(SHORT_AR[sid])} يكشف سرّ بدون دليل، '
-                      'فهاد جواب ثاني.</div>' if ar else
+            extra += (f'<div class="agent" dir="rtl">خلف الكواليس: منعت «بوابة الأسرار» {esc(SHORT_AR[sid])} من كشف سرّ دون دليل، '
+                      'لذا هذه إجابة ثانية.</div>' if ar else
                       f'<div class="agent">Behind the scenes: the secret gate stopped {esc(SHORT[sid])} from giving '
                       'a secret away without evidence, so this is a second answer.</div>')
         elif "continuity" in ex.notes:
-            extra += ('<div class="agent" dir="rtl">ورا الكواليس: الجواب الأول خالف وقائع القضية، فانكتب من جديد.</div>' if ar else
+            extra += ('<div class="agent" dir="rtl">خلف الكواليس: خالفت الإجابة الأولى وقائع القضية، فأُعيدت كتابتها.</div>' if ar else
                       '<div class="agent">Behind the scenes: the first answer broke the facts of the case and was rewritten.</div>')
         out.append(sus(ex.reply, ex.english, extra))
         if (g := gossip_after.get(i)) is not None:
@@ -453,9 +449,9 @@ def step_head(n: int, lang: str) -> str:
 
 def foot_html(lang: str) -> str:
     if is_ar(lang):
-        return ('<div class="foot lang-ar" dir="rtl">كل الشخصيات والمحلات والأحداث من الخيال. كل مشتبه فيه هو وكيل ذكاء '
-                'اصطناعي لحاله، شغّال على موديلات <bdi>Gemini</bdi> المجانية من <bdi>Google</bdi>، وأسئلتك بتنبعث إلهم.<br>'
-                '<a href="https://github.com/randnasser1/sirr-al-balad" target="_blank">كيف بشتغل، الكود والتقييم</a></div>')
+        return ('<div class="foot lang-ar" dir="rtl">جميع الشخصيات والمتاجر والأحداث من وحي الخيال. كل مشتبه به وكيل ذكاء '
+                'اصطناعي مستقل يعمل بنماذج <bdi>Gemini</bdi> المجانية من <bdi>Google</bdi>، وتُرسَل أسئلتك إليها.<br>'
+                '<a href="https://github.com/randnasser1/sirr-al-balad" target="_blank">كيف تعمل اللعبة، والشيفرة البرمجية، والتقييم</a></div>')
     return ('<div class="foot lang-en">All characters, shops and events are fictional. Each suspect is a separate AI agent '
             '(Google\'s free Gemini models); your questions are sent to the Gemini API.<br>'
             '<a href="https://github.com/randnasser1/sirr-al-balad" target="_blank">How it works, code and evaluation</a></div>')
@@ -506,8 +502,8 @@ def verdict_html(game: Game, accused: str, motive: str, r: dict, lang: str) -> s
                  f'<details class="ar-story" dir="ltr"><summary>Read the story in English</summary>'
                  f'<div class="paper typed story"><p>{esc(sol.get("story_en", sol["method"]))}</p>'
                  f'<p class="ending">{esc(sol.get("ending_solved_en" if solved else "ending_unsolved_en", ""))}</p></div></details>')
-        behind = (f'ورا الكواليس: كل مشتبه فيه حكيت معه كان وكيل ذكاء اصطناعي لحاله ({agents} من {len(IDS)})، '
-                  f'و«بوّابة الأسرار» وقّفت {count(gates, "confession", lang)} قبل وقتها.')
+        behind = (f'خلف الكواليس: كان كل مشتبه به تحدّثت إليه وكيلَ ذكاء اصطناعي مستقلاً ({agents} من {len(IDS)}). '
+                  f'عدد الاعترافات المبكرة التي أوقفتها «بوابة الأسرار»: {gates}.')
     else:
         thief = "Correct." if solved else f'The thief was <b>{esc(FULL[sol["culprit"]])}</b>.'
         line = (f'You accused <b>{esc(FULL[accused])}</b> ({esc(m["en"].lower())}). {thief} '

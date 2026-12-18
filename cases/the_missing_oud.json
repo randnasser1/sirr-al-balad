@@ -4,7 +4,7 @@
   "title_ar": "العود المفقود",
   "setting": "Al-Balad, downtown Amman. A Thursday night in November.",
   "brief": "Abu Sami (Yousef Nasser, 68) owns Nagham, a small music shop on a stone stairway in Al-Balad, a few streets from the Roman Theatre. His most precious instrument is Al-Qamar (\"The Moon\"), an oud built in 1927 by the luthier Hanna Jamil. It was to be played on Friday night at a charity concert in the Roman Theatre. Abu Sami locked the shop at 9:00 pm on Thursday. At 7:30 am on Friday his apprentice opened the shop and found the glass display case empty. Nothing was broken: the back door, which opens onto a narrow alley, had been unlocked with a key, and the small key to the display case hangs behind the counter. Abu Sami says that last month a collector offered to buy Al-Qamar and he refused. Five people were around the shop that night or have a key. Find out who took the oud, why, and how you know.",
-  "brief_ar": "سُرق عود \"القمر\" (صُنع عام 1927) من محل \"نغم\" للآلات الموسيقية في وسط البلد في عمّان، ليلة الخميس، قبل حفل خيري في المدرج الروماني. لم يُكسر أي شيء: الباب الخلفي فُتح بمفتاح. خمسة أشخاص كانوا قرب المحل تلك الليلة أو يملكون مفتاحاً. اكتشف من أخذ العود، ولماذا، وكيف عرفت.",
+  "brief_ar": "أبو سامي (يوسف نصّار، 68 سنة) صاحب «نغم»، محل موسيقى صغير على درج حجر بوسط البلد، على بُعد كم شارع من المدرج الروماني. أغلى آلة عنده هي «القمر»، عود صنعه صانع الأعواد حنّا جميل سنة 1927، وكان المفروض ينعزف عليه ليلة الجمعة بحفلة خيرية بالمدرج الروماني. أبو سامي سكّر المحل الساعة 9 بالليل يوم الخميس. الساعة 7:30 الصبح يوم الجمعة، فتح تلميذه المحل ولقى الفاترينة الزجاج فاضية. ما في إشي مكسور: الباب الخلفي اللي بيطلّ على زقاق ضيّق انفتح بمفتاح، ومفتاح الفاترينة الصغير معلّق ورا الكاونتر. أبو سامي بيحكي إنه الشهر الماضي إجا جامع تحف وعرض يشتري القمر، وهو رفض. خمس أشخاص كانوا حوالين المحل هديك الليلة أو معهم مفتاح. اعرف مين أخذ العود، وليش، وكيف عرفت.",
   "public_facts": [
     "The oud Al-Qamar disappeared from Nagham music shop in Al-Balad, Amman, between 9:00 pm Thursday and 7:30 am Friday.",
     "Abu Sami (Yousef Nasser) owns the shop. He locked it at 9:00 pm on Thursday.",
@@ -20,8 +20,8 @@
     "key_clues": ["key_lent", "fadi_car", "tail_light_footage", "car_leaving", "anon_message", "fadi_card"],
     "supporting": ["key_lent", "fadi_car", "tail_light_footage", "car_leaving", "anon_message", "fadi_card", "fadi_confession", "fadi_debt", "fadi_hoodie", "grey_hoodie"],
     "proof": [
-      {"id": "access", "en": "How he got in", "ar": "كيف دخل", "any": [["key_lent"]]},
-      {"id": "scene", "en": "At the scene that night", "ar": "بمكان الجريمة", "any": [["fadi_car", "tail_light_footage"], ["fadi_car", "car_leaving"], ["fadi_hoodie", "grey_hoodie"]]},
+      {"id": "access", "en": "How he got in", "ar": "كيف دخل المحل", "any": [["key_lent"]]},
+      {"id": "scene", "en": "At the scene that night", "ar": "كان بمكان الجريمة تلك الليلة", "any": [["fadi_car", "tail_light_footage"], ["fadi_car", "car_leaving"], ["fadi_hoodie", "grey_hoodie"]]},
       {"id": "intent", "en": "Why and the plan", "ar": "الدافع والخطة", "any": [["anon_message", "fadi_card"], ["fadi_debt"]]}
     ],
     "confession": "fadi_confession",
