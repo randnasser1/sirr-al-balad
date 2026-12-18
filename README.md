@@ -14,7 +14,7 @@ The oud *Al-Qamar* (1927) has vanished from a music shop in Al-Balad, downtown A
 |---|---|---|---|
 | Ammar Al-Obaidi | The shop's apprentice, studying the oud | Baghdad | Iraqi (Baghdadi) Arabic |
 | Layal Sabbagh | Owner of the café across the stairway | Damascus | Syrian (Damascene) Arabic |
-| Mahmoud "Hamada" Abdelaziz | Runs the juice stand below | Cairo | Egyptian (Cairene) Arabic |
+| Mahmoud "Hamada" Shehata | Runs the juice stand below | Cairo | Egyptian (Cairene) Arabic |
 | Saeed Al-Shamsi | Collector of antique instruments, in Amman for the concert | Abu Dhabi | Emirati Arabic |
 | Fadi Nasser | The shop owner's nephew | Amman | Jordanian (Ammani) Arabic |
 
