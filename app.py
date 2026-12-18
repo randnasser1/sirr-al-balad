@@ -254,7 +254,7 @@ def suspects_html(lang: str) -> str:
             info = (f'<div class="sname">{esc(FULL_AR[sid])}</div><div class="srole">{esc(s.role_ar or s.role)}</div>'
                     f'<div class="sdia">{dialect_name(sid, lang)}، من {esc(city(sid, lang))}{says}</div>')
         else:
-            info = (f'<div class="sname">{esc(FULL[sid])} <span dir="rtl">{esc(s.name_ar.replace(chr(34), ""))}</span></div>'
+            info = (f'<div class="sname">{esc(FULL[sid])} <span dir="rtl">{esc(FULL_AR[sid])}</span></div>'
                     f'<div class="srole">{esc(s.role)}</div>'
                     f'<div class="sdia">{esc(d["name"])} Arabic, from {esc(city(sid, lang))}'
                     + (f' · says "now" as <b dir="rtl">{now}</b>' if now else "") + '</div>')
@@ -288,7 +288,7 @@ def who_html(sid: str, lang: str) -> str:
                 f'<div class="wmeta">من {esc(city(sid, lang))}. {words}</div></details></div>')
     words = " · ".join(f'<b dir="rtl">{w}</b> {gl}' for w, gl in d["markers"][:3])
     return (f'<div class="who" style="--c:{COLOR[sid]}"><div class="wname">{esc(FULL[sid])} '
-            f'<span dir="rtl">{esc(s.name_ar.replace(chr(34), ""))}</span></div>'
+            f'<span dir="rtl">{esc(FULL_AR[sid])}</span></div>'
             f'<details class="dia"><summary>{esc(s.role)} · {esc(d["name"])} Arabic</summary>'
             f'<div class="wmeta">From {esc(city(sid, lang))}. Listen for: {words}</div></details></div>')
 
