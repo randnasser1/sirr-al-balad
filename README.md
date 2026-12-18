@@ -4,7 +4,7 @@
 
 **Play it** free in your browser (hosted link coming shortly), or run it locally as shown below. You get 20 questions before the concert starts, then you make your accusation.
 
-![The interrogation room: Hamada answers in Cairene Arabic, sticks to his cover story, and lets slip a clue that goes into the notebook](docs/screenshot.png)
+![Questioning Ammar on a phone: he answers in Iraqi Arabic, gives his alibi, and the clue goes into the notebook](docs/screenshot.png)
 
 ## The case
 
@@ -22,12 +22,13 @@ All characters, shops and events are fictional. The whole case, including who kn
 
 ## The game
 
-- **20 questions** before the concert at the Roman Theatre starts. Then you name the thief, the motive and the clues that prove it.
-- **Suggested questions in each suspect's own dialect**: the detective asks Ammar *«وين چنت ليلة الخميس؟»* in Iraqi, Hamada *«كنت فين ليلة الخميس يا حمادة؟»* in Egyptian, and so on, each with an English gloss. Each suspect card lists a few words that give the dialect away.
+- **One step at a time.** The game walks you through it: open the case file, meet the suspects, question them, then accuse. A "Next step" tip under the suspect's name always says what to do next, and it works on a phone.
+- **20 questions** before the concert at the Roman Theatre starts. Then you name the thief, the motive and the clues that prove it, in three short steps.
+- **Suggested questions in each suspect's own dialect**: the detective asks Ammar *«وين چنت ليلة الخميس؟»* in Iraqi, Hamada *«كنت فين ليلة الخميس يا حمادة؟»* in Egyptian, and so on, each with an English gloss. Under each suspect's name are a few words that give the dialect away.
 - **Leads unlocked by evidence.** Once the notebook holds the right clues, the game suggests the confrontation they make possible (for example, Hamada's stall was shut, so ask him where he was). Clues come only from what suspects really said, verified in code.
 - **A fair ending.** The accusation is scored in code, with no model call: the culprit (50), the motive (20), and how much of the case your cited clues prove (30: how the thief got in, that they were at the scene, why and how they planned it; a confession proves all three). Citing clues that do not support your case costs points. The verdict tells the whole story in English and Arabic, and gives a spoiler-free line to share.
-- **Behind the scenes** (optional): each reply notes when the secret gate or the continuity checker sent a draft back.
-- **The look** is drawn in code, with no image files: Amman at night (limestone houses with water tanks on the roofs, the Citadel's columns, the Roman Theatre, a flagpole, and an empty space in the sky where the moon should be, since *Al-Qamar* means "the Moon"), a shemagh band, a case file to open, and Ruqaa lettering like the shop signs of Al-Balad.
+- **Behind the scenes**: a reply notes it when the secret gate or the continuity checker sent a draft back.
+- **The look** is drawn in code: a manila case file stamped *سرّي*, a polaroid of the oud, and Ruqaa lettering like the shop signs of Al-Balad. An optional banner image can go in `assets/banner.jpg` (or .png, .webp).
 - **Free to run in public.** The game tries a chain of free Gemini models in order (`gemini-3.1-flash-lite` first); one that is overloaded or out of its daily quota rests while the next answers.
 
 ## How it works
@@ -144,7 +145,7 @@ cases/the_missing_oud.json   the case: facts, clues, secrets, unlock conditions,
 mystery/game.py              LangGraph turn graph, suspect agents, checker, gossip, judge
 mystery/prompts.py           prompts and dialect style guides
 mystery/llm.py               JSON calls with retries and rate-limit back-off
-app.py                       the game (Gradio): screens, suggestions, leads, scoring, the drawn Amman skyline
+app.py                       the game (Gradio): guided screens, suggestions, leads, scoring
 render.yaml                  free hosting on Render (one-click Blueprint)
 scripts/deploy_space.py      publishes the game to a Hugging Face Space (needs PRO)
 eval/                        scripted interrogations, judge, dialect classifiers, report

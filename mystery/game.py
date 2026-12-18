@@ -59,6 +59,7 @@ class Gossip:
     b: str
     lines: list[tuple[str, str, str]]  # (speaker id, arabic, english)
     clues: list[str] = field(default_factory=list)
+    after: int = -1  # index in history of the question that came just before it
 
 
 class TurnState(TypedDict, total=False):
@@ -293,7 +294,7 @@ class Game:
             found += [c for c in self.verified_clues(speaker, res, text, eng) if c not in found]
         for c in found:
             self.notebook.setdefault(c, self.case.clues[c])
-        gossip = Gossip(a, b, lines, found)
+        gossip = Gossip(a, b, lines, found, after=len(self.history) - 1)
         if lines:
             self.overheard.append(gossip)
         return {"gossip": gossip if lines else None}
