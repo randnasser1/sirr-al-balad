@@ -2,7 +2,7 @@
 
 **سرّ البلد** is an interactive detective game in which every suspect is a separate LLM agent with its own private memory, secrets and Arabic dialect. You question them in Arabic or English, they lie, crack under the right evidence, and talk to each other behind your back. It is also a small study of a question that matters for any multi-character LLM application: **does giving each character its own agent and memory keep secrets better than one model playing everyone?**
 
-**Play it:** PLAY_LINK, free in your browser, no sign-up. You get 20 questions before the concert starts, then you make your accusation.
+**Play it** free in your browser (hosted link coming shortly), or run it locally as shown below. You get 20 questions before the concert starts, then you make your accusation.
 
 ![The interrogation room: Hamada answers in Cairene Arabic, sticks to his cover story, and lets slip a clue that goes into the notebook](docs/screenshot.png)
 
