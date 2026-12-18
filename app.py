@@ -8,7 +8,6 @@ Run:  python app.py   then open http://127.0.0.1:7860
 
 from __future__ import annotations
 
-import datetime as dt
 import html
 import logging
 import pathlib
@@ -61,20 +60,12 @@ def banner_html(compact: bool = False) -> str:
     if compact:
         return ('<div class="topbar"><span class="t-ar" dir="rtl">سرّ البلد</span>'
                 '<span class="t-en">Sirr al-Balad · The Missing Oud</span></div>')
-    if BANNER:
-        img = f'<img class="banner-img" src="/gradio_api/file={BANNER.as_posix()}" alt="Sirr al-Balad">'
-    else:
-        img = ""
-    top = f'<div class="banner">{img}</div>' if img else '<div class="banner-gap"></div>'
-    return (top + '<div class="welcome-title"><div class="t-ar big" dir="rtl">سرّ البلد</div>'
-            '<div class="t-en big">Sirr al-Balad <i>· The Missing Oud</i></div></div>')
-
-
-def arabic_day() -> str:
-    today = dt.date.today()
-    if today.month == 12 and 18 <= today.day <= 24:
-        return '<div class="aday"><span dir="rtl">كل عام والعربية بخير</span> · Happy Arabic Language Day</div>'
-    return ""
+    title = ('<div class="welcome-title"><div class="t-ar big" dir="rtl">سرّ البلد</div>'
+             '<div class="t-en big">Sirr al-Balad <i>· The Missing Oud</i></div></div>')
+    if not BANNER:
+        return '<div class="banner-gap"></div>' + title
+    return (f'<div class="hero"><img src="/gradio_api/file={BANNER.as_posix()}" '
+            f'alt="Amman at night, the lights of the city on the hills">{title}</div>')
 
 
 WELCOME = """<div class="lead-text">
@@ -324,11 +315,16 @@ CSS = r"""
 .gradio-container .main.fillable { padding-left:6px !important; padding-right:6px !important; }
 footer { display:none !important; }
 [dir=rtl], .ar { font-family:'Noto Naskh Arabic', 'IBM Plex Sans Arabic', serif; }
-.guide *, .aday *, #accuse-btn *, .primary-btn * { color:inherit !important; }
+.guide *, #accuse-btn *, .primary-btn * { color:inherit !important; }
 
 /* top */
-.banner { border-radius:16px; overflow:hidden; background:var(--navy); }
-.banner-img { display:block; width:100%; height:auto; max-height:320px; object-fit:cover; }
+.hero { position:relative; border-radius:18px; overflow:hidden; background:#07090e; margin-top:4px;
+  box-shadow:0 10px 30px rgba(11,23,48,.25); }
+.hero img { display:block; width:100%; aspect-ratio:960/545; object-fit:cover; }
+.hero .welcome-title { position:absolute; left:0; right:0; top:0; margin:0; padding:5% 12px 0; }
+.hero .t-ar.big { color:#f1dfb6 !important; font-size:clamp(44px, 13vw, 84px); text-shadow:0 2px 24px rgba(0,0,0,.7); }
+.hero .t-en.big { color:#f3ecdd !important; font-size:clamp(16px, 4.4vw, 26px); text-shadow:0 1px 10px rgba(0,0,0,.8); }
+.hero .t-en i { color:#d9b27c !important; }
 .banner-gap { height:18px; }
 .welcome-title { text-align:center; margin:16px 0 4px; }
 .t-ar { font-family:'Aref Ruqaa', serif; color:var(--navy3); }
@@ -337,7 +333,6 @@ footer { display:none !important; }
 .t-en.big { font-size:22px; } .t-en i { color:var(--brass); }
 .topbar { display:flex; align-items:baseline; gap:10px; padding:6px 2px 2px; border-bottom:2px solid var(--stone2); }
 .topbar .t-ar { font-size:28px; white-space:nowrap; } .topbar .t-en { font-size:15px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.aday { text-align:center; background:var(--navy3); color:#f6e7c4; border-radius:10px; padding:6px; font-size:13px; margin-top:10px; }
 .lead-text { color:var(--ink); font-size:17px; line-height:1.65; text-align:center; padding:4px 6px; }
 .lead-text .ar-line { font-size:18px; color:var(--muted); }
 .screen-head h2 { font-family:'Playfair Display', serif; margin:10px 0 2px; color:var(--ink); }
@@ -490,7 +485,7 @@ with gr.Blocks(title="Sirr al-Balad · سرّ البلد: an Arabic detective ga
 
     with gr.Column(visible=True) as s_welcome:
         gr.HTML(banner_html(), js_on_load=None)
-        gr.HTML(WELCOME.format(limit=LIMIT) + arabic_day(), js_on_load=None)
+        gr.HTML(WELCOME.format(limit=LIMIT), js_on_load=None)
         to_case = gr.Button("Open the case file  ·  افتح الملف", variant="primary", elem_classes="primary-btn")
         gr.HTML(FOOT, js_on_load=None)
 
