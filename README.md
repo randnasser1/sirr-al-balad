@@ -133,7 +133,7 @@ python -m eval.dialect             # dialect classifiers (downloads two BERT mod
 python -m eval.report              # writes eval/RESULTS.md
 ```
 
-The game's settings (all optional): `GAME_MODELS` (comma-separated fallback chain), `QUESTION_LIMIT` (default 20), `GOSSIP_EVERY` (default 3) and `PUBLIC_URL` (the link in the share text). `python scripts/deploy_space.py` publishes the game to a free Hugging Face Space after `hf auth login`, storing your key as a private Space secret.
+The game's settings (all optional): `GAME_MODELS` (comma-separated fallback chain), `QUESTION_LIMIT` (default 20), `GOSSIP_EVERY` (default 3) and `PUBLIC_URL` (the link in the share text). To put the game online for free, use Render: open `https://render.com/deploy?repo=<your fork's GitHub URL>`, sign in with GitHub, and paste your Gemini key when asked (`render.yaml` holds the rest). The free plan sleeps after 15 minutes without visitors and takes about a minute to wake. `python scripts/deploy_space.py` deploys to a Hugging Face Space instead, which now needs a PRO account.
 
 Any OpenAI-compatible endpoint works: Google AI Studio and Groq free tiers are preset, and `LLM_PROVIDER=ollama` runs fully offline (slow, and small models handle dialects poorly).
 
@@ -145,7 +145,8 @@ mystery/game.py              LangGraph turn graph, suspect agents, checker, goss
 mystery/prompts.py           prompts and dialect style guides
 mystery/llm.py               JSON calls with retries and rate-limit back-off
 app.py                       the game (Gradio): screens, suggestions, leads, scoring, the drawn Amman skyline
-scripts/deploy_space.py      publishes the game to a Hugging Face Space
+render.yaml                  free hosting on Render (one-click Blueprint)
+scripts/deploy_space.py      publishes the game to a Hugging Face Space (needs PRO)
 eval/                        scripted interrogations, judge, dialect classifiers, report
 ```
 

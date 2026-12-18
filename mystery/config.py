@@ -65,7 +65,8 @@ QUESTION_LIMIT = int(os.getenv("QUESTION_LIMIT", "20"))
 # Longest question accepted, in characters.
 MAX_QUESTION_CHARS = 400
 # Link shown in the share text after a game.
-PUBLIC_URL = os.getenv("PUBLIC_URL", "https://github.com/randnasser1/sirr-al-balad")
+PUBLIC_URL = (os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL")  # Render sets this itself
+              or "https://github.com/randnasser1/sirr-al-balad")
 
 # Free models tried in order: when one is overloaded or out of its daily quota, the next answers.
 # Entries are "model" (LLM_PROVIDER) or "provider:model". GAME_MODELS overrides the default.
